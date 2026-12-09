@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316a34a'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3E高项%3C/text%3E%3C/svg%3E">
+<title>软考高项（信息系统项目管理师）题库系统</title>
+<style>
+:root{
+  --bg:#f4f7f4; --card:#ffffff; --ink:#1f2a20; --muted:#6b756b; --line:#e3e8e3;
+  --brand:#16a34a; --brand-dark:#15803d; --brand-soft:#ecfdf3; --brand-ring:#bbf7d0;
+  --ok:#16a34a; --ok-soft:#ecfdf3;
+  --bad:#dc2626; --bad-soft:#fef2f2;
+  --warn:#d97706; --warn-soft:#fffbeb;
+  --blue:#2563eb; --blue-soft:#eff6ff;
+  --people:#7c3aed; --people-soft:#f5f3ff;
+  --rt-fs:14.4px; --rt-lh:1.9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:15px; line-height:1.7;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 60px}
+header.top{
+  background:linear-gradient(120deg,#14532d,#16a34a);color:#fff;padding:14px 0;
+  box-shadow:0 2px 10px rgba(20,83,45,.18);position:sticky;top:0;z-index:30
+}
+.top-in{max-width:1120px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-size:17px;font-weight:700;letter-spacing:.3px}
+.brand small{display:block;font-weight:400;font-size:12px;opacity:.85}
+.top-spacer{flex:1}
+.pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 14px;font-size:13px}
+#clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:16px}
+#clock.low{background:#fecaca;color:#991b1b;border-color:#f87171}
+/* 科目切换 Tab */
+.tabs{display:flex;gap:6px;background:#e8efe8;border:1px solid var(--line);border-radius:12px;padding:5px;margin:16px 0 0;max-width:1120px;margin-left:auto;margin-right:auto}
+.tab{flex:1;text-align:center;padding:10px 8px;border-radius:9px;cursor:pointer;font-size:14.5px;font-weight:600;color:#4b564b;transition:.15s;border:1px solid transparent}
+.tab:hover{background:#f4faf4}
+.tab.on{background:#fff;color:var(--brand-dark);border-color:var(--line);box-shadow:0 1px 3px rgba(16,24,40,.08)}
+.tab small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+.btn{
+  border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;
+  padding:8px 16px;font-size:14px;cursor:pointer;transition:.15s;font-family:inherit
+}
+.btn:hover{border-color:var(--brand);color:var(--brand-dark)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-dark);color:#fff}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:5px 12px;font-size:13px}
+.screen{display:none}
+.screen.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 1px 3px rgba(16,24,40,.05)}
+h1{font-size:24px;margin:0 0 6px}
+h2{font-size:18px;margin:0 0 12px}
+.sub{color:var(--muted);font-size:14px;margin:0}
+.grid-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0}
+.stat{background:#f9faf9;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-size:20px;color:var(--brand)}
+.stat span{font-size:12px;color:var(--muted)}
+ul.notice{margin:12px 0 0;padding-left:20px;font-size:14px;color:#374137}
+ul.notice li{margin:5px 0}
+.mode-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+/* 试卷卡片 */
+.papers{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.paper{border:1.5px solid var(--line);border-radius:12px;padding:13px 15px;cursor:pointer;background:#fff;transition:.15s}
+.paper:hover{border-color:#86efac;background:var(--brand-soft)}
+.paper.on{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 3px rgba(22,163,74,.10)}
+.paper b{display:block;font-size:15px}
+.paper span{font-size:12px;color:var(--muted);display:block;margin-top:2px;line-height:1.5}
+.paper em{font-style:normal;font-size:11px;color:var(--brand);font-weight:700}
+.paper .pstat{display:inline-block;margin-top:7px;font-size:11px;font-weight:700;line-height:1.7;padding:1px 7px;border-radius:6px;border:1px solid}
+.paper .pstat.ok{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+.paper .pstat.part{background:#fffbeb;color:#b45309;border-color:#fcd34d}
+.paper .pstat.none{background:#f8faf8;color:#94a39b;border-color:#e2e8e2}
+/* 统计/诊断 */
+.stats{margin-top:12px;border:1px solid #e2e8e2;border-radius:12px;padding:12px 14px;background:#f8faf8}
+.stats:empty{display:none}
+.st-head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13.5px;color:#0f1a10}
+.st-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.st-cell{background:#fff;border:1px solid #e5e8e5;border-radius:10px;padding:10px 12px}
+.st-lb{font-size:11.5px;color:#475547;font-weight:700}
+.st-v{font-size:23px;font-weight:800;color:#0f1a10;line-height:1.25;font-variant-numeric:tabular-nums}
+.st-v i{font-size:12px;font-style:normal;color:#647564;margin-left:1px}
+.st-n{font-size:11px;color:#647564;margin-top:1px}
+.diag{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.diag-row{display:grid;grid-template-columns:160px 1fr 90px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+.diag-row .dname{font-weight:600;color:#374137;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.diag-row .dnum{color:var(--muted);font-size:12px;text-align:right}
+.bar{height:8px;background:#eef2ee;border-radius:4px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--brand);border-radius:4px}
+.diag-row .bar>i{background:var(--bad)}
+.diag-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+/* 答题布局 */
+.layout{display:grid;grid-template-columns:1fr 292px;gap:18px;margin-top:18px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.qbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.badge{font-size:12px;border-radius:999px;padding:3px 11px;font-weight:600}
+.badge.people{background:var(--people-soft);color:var(--people)}
+.badge.process{background:var(--blue-soft);color:var(--blue)}
+.badge.biz{background:var(--ok-soft);color:var(--ok)}
+.qnum{font-weight:700;font-size:15px}
+.tagline{color:var(--muted);font-size:13px}
+.stem{font-size:16px;line-height:1.8;margin:6px 0 16px;white-space:pre-wrap}
+.opts{list-style:none;margin:0;padding:0}
+.opt{
+  display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;
+  padding:12px 14px;margin-bottom:10px;cursor:pointer;transition:.12s;background:#fff
+}
+.opt:hover{border-color:#86efac;background:var(--brand-soft)}
+.opt>span:last-child{white-space:pre-wrap}
+.opt .mark{
+  flex:0 0 26px;height:26px;border-radius:50%;border:1.5px solid #cbd5cb;display:flex;
+  align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#647564;margin-top:1px
+}
+.opt.sel{border-color:var(--brand);background:var(--brand-soft)}
+.opt.sel .mark{background:var(--brand);border-color:var(--brand);color:#fff}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.opt.correct .mark{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .mark{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.locked{cursor:default}
+.opt.locked:hover{border-color:var(--line);background:#fff}
+.opt.correct.locked:hover{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong.locked:hover{border-color:var(--bad);background:var(--bad-soft)}
+.fb{margin-top:14px;border-radius:10px;padding:14px 16px;font-size:14px;border:1px solid var(--line);background:#f9faf9}
+.fb .fb-h{font-weight:700;margin-bottom:6px}
+.fb.ok{border-color:#bbf7d0;background:var(--ok-soft)}
+.fb.bad{border-color:#fecaca;background:var(--bad-soft)}
+/* 答题卡 */
+.side{position:sticky;top:70px}
+@media(max-width:900px){.side{position:static}}
+.side-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.side-card h3{margin:0 0 10px;font-size:14px;color:#334233}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.cell{
+  height:38px;border:1px solid #d5dcd5;border-radius:7px;display:flex;align-items:center;
+  justify-content:center;font-size:13px;font-weight:600;cursor:pointer;color:#4b564b;transition:.12s;background:#fff
+}
+.cell:hover{border-color:var(--brand)}
+.cell.cur{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-dark)}
+.cell.ans{background:var(--brand);border-color:var(--brand);color:#fff}
+.cell.mark{background:#fffbeb;border-color:#fcd34d;color:#92400e}
+.cell.correct{background:var(--ok-soft);border-color:#a7f3d0;color:#047857}
+.cell.wrong{background:var(--bad-soft);border-color:#fecaca;color:#b91c1c}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:4px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block;border:1px solid #d5dcd5}
+.nav-btn{display:flex;gap:8px;margin-top:14px}
+.nav-btn .btn{flex:1;text-align:center}
+/* 结果页 */
+.result-head{text-align:center;padding:20px 0}
+.score{font-size:54px;font-weight:800;color:var(--brand);line-height:1}
+.score.pass{color:var(--ok)}
+.score.fail{color:var(--bad)}
+.dwrap{border:1px solid var(--line);border-radius:10px;margin-bottom:12px;background:#fff;overflow:hidden}
+.dwrap summary{padding:12px 16px;cursor:pointer;font-weight:600;background:#f9faf9;list-style:none;display:flex;gap:8px;align-items:center}
+.dwrap summary::-webkit-details-marker{display:none}
+.dwrap summary .dn{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.dwrap summary .dn.ok{background:var(--ok);color:#fff}
+.dwrap summary .dn.no{background:var(--bad);color:#fff}
+.dwrap[open] summary{border-bottom:1px solid var(--line)}
+.dbody{padding:14px 16px;font-size:14px}
+/* 案例/论文 浏览 */
+.article{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.article h3{margin:0 0 8px;font-size:17px;color:#14532d}
+.article .meta{font-size:12px;color:var(--muted);margin-bottom:12px}
+.article .body{font-size:14.5px;line-height:1.9;color:#334233;white-space:pre-wrap}
+.article .body .ans-block{margin-top:12px;padding:12px 14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chip{padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:13px;transition:.12s}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+footer{margin-top:40px;padding:20px 0;text-align:center;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}
+.dialog-mask{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+.dialog-mask.show{display:flex}
+.dialog{background:#fff;border-radius:16px;max-width:480px;width:100%;padding:24px;box-shadow:0 24px 60px rgba(15,23,42,.35)}
+.dialog h3{margin:0 0 10px}
+.dialog p{font-size:14px;color:#4b564b;line-height:1.8}
+.dialog .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">软考高项 · 题库系统<small>信息系统项目管理师（高级）</small></div>
+    <div class="top-spacer"></div>
+    <div id="clock" class="pill" style="display:none">150:00</div>
+    <div class="pill" id="progressPill" style="display:none"></div>
+    <button class="btn ghost sm" id="btnHome" style="color:#fff;border-color:rgba(255,255,255,.4)">首页</button>
+  </div>
+</header>
+
+<div class="wrap" style="max-width:1120px;margin:0 auto">
+  <div class="tabs">
+    <div class="tab on" data-subj="zh"><b>综合知识</b><small>选择题 · 75题/套</small></div>
+    <div class="tab" data-subj="case"><b>案例分析</b><small>主观题 · 3题/套</small></div>
+    <div class="tab" data-subj="essay"><b>论文</b><small>写作题 · 历年题</small></div>
+  </div>
+
+  <!-- ============ 综合知识 ============ -->
+  <div id="subj-zh" class="subject active">
+    <!-- 首页 -->
+    <div id="zhHome" class="screen active">
+      <h1>综合知识</h1>
+      <p class="sub">信息系统项目管理师《综合知识》科目：75 道单选题，满分 75 分，45 分合格，考试时长约 150 分钟。</p>
+      <div class="grid-info">
+        <div class="stat"><b id="statTotal">0</b><span>真题总数（道）</span></div>
+        <div class="stat"><b id="statDone">0</b><span>已练习（道）</span></div>
+        <div class="stat"><b id="statWrong">0</b><span>错题（道）</span></div>
+        <div class="stat"><b id="statAcc">-</b><span>平均正确率</span></div>
+      </div>
+      <div class="card">
+        <h2>选择试卷</h2>
+        <p class="sub">历年真题分卷，点击选择后进入模考或练习。</p>
+        <div class="papers" id="paperList"></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>辅助练习</h2>
+        <div class="drill-row mode-row" id="drillRow"></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>学习诊断</h2>
+        <div class="stats" id="zhStats"></div>
+      </div>
+    </div>
+    <!-- 答题 -->
+    <div id="zhQuiz" class="screen">
+      <div class="layout">
+        <div>
+          <div class="qbar">
+            <span class="qnum" id="qNum"></span>
+            <span class="badge people" id="qYear"></span>
+            <span class="tagline" id="qTag"></span>
+          </div>
+          <div class="card">
+            <div class="stem" id="qStem"></div>
+            <ul class="opts" id="qOpts"></ul>
+            <div class="fb" id="qFb" style="display:none"></div>
+            <div class="nav-btn">
+              <button class="btn" id="btnPrev">上一题</button>
+              <button class="btn" id="btnMark">标记</button>
+              <button class="btn" id="btnNext">下一题</button>
+            </div>
+          </div>
+          <div class="mode-row" style="margin-top:14px">
+            <button class="btn primary" id="btnSubmit">交卷 / 查看结果</button>
+            <button class="btn" id="btnReveal" style="display:none">查看解析</button>
+          </div>
+        </div>
+        <aside class="side">
+          <div class="side-card">
+            <h3>答题卡</h3>
+            <div class="grid" id="qGrid"></div>
+            <div class="legend">
+              <span><i style="background:var(--brand)"></i>已答</span>
+              <span><i style="background:#fffbeb;border-color:#fcd34d"></i>标记</span>
+              <span><i style="background:var(--ok-soft)"></i>答对</span>
+              <span><i style="background:var(--bad-soft)"></i>答错</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+    <!-- 结果 -->
+    <div id="zhResult" class="screen"></div>
+  </div>
+
+  <!-- ============ 案例分析 ============ -->
+  <div id="subj-case" class="subject">
+    <h1>案例分析</h1>
+    <p class="sub">3 道主观题（含计算题），每题 25 分，满分 75 分，45 分合格。含参考答案，先独立作答再查看。</p>
+    <div class="filter-row" id="caseFilter"></div>
+    <div id="caseList"></div>
+  </div>
+
+  <!-- ============ 论文 ============ -->
+  <div id="subj-essay" class="subject">
+    <h1>论文</h1>
+    <p class="sub">历年论文真题 + 写作要点。论文无唯一标准答案，重点掌握写作框架与采分点。</p>
+    <div class="filter-row" id="essayFilter"></div>
+    <div id="essayList"></div>
+  </div>
+</div>
+
+<footer>软考高项题库系统 · 真题来源：信管网 / 希赛网 等公开渠道（考生回忆版），仅供学习参考 · 数据存于本地浏览器</footer>
+
+<script>
+/* ================= 数据 ================= */
+const QUESTIONS = [{"year": 2024, "batch": "上半年", "num": 1, "stem": "新型基础设施建设是以新发展理念为引领，以（）为驱动，以信息网络为基础，面向高质量发展需要，提供数字转型、智能升级、融合创新等服务的基础设施体系。", "options": ["技术创新", "人工智能", "区块链", "工业互联网"], "answer": 0, "exp": "新型基础设施建设（新基建）以技术创新为驱动，以信息网络为基础。"}, {"year": 2024, "batch": "上半年", "num": 2, "stem": "两化融合是信息化和工业化的高层次的深度结合，主要在技术、产品、（）、产业四个方面进行融合。", "options": ["业务", "软件", "网络", "硬件"], "answer": 0, "exp": "两化融合主要在技术融合、产品融合、业务融合、产业融合四个方面进行。"}, {"year": 2024, "batch": "上半年", "num": 3, "stem": "关于信息安全的描述，不正确的是：（）。", "options": ["网络安全技术主要包括防火墙、入侵检测与防护、VPN、安全扫描、网络蜜罐技术、用户和实体行为分析技术", "随着物联网、云计算、人工智能、大数据等新一代信息技术的广泛应用，信息安全面临着新的问题和挑战", "信息安全可以划分为设备安全、数据安全、平台安全、行为安全四个层次", "信息系统安全包括网络安全、操作系统安全、数据库系统安全和应用系统安全"], "answer": 2, "exp": "信息安全划分为设备安全、数据安全、内容安全、行为安全四个层次，而非\"平台安全\"。"}, {"year": 2024, "batch": "上半年", "num": 4, "stem": "（）主要关注大数据存储，大数据协同和安全隐私等方面。", "options": ["大数据管理技术", "大数据获取技术", "大数据可视化技术", "大数据处理技术"], "answer": 0, "exp": "大数据管理技术主要关注大数据存储、大数据协同和安全隐私等方面。"}, {"year": 2024, "batch": "上半年", "num": 5, "stem": "虚拟现实的关键技术不包括（）。", "options": ["蒙特卡洛分析技术", "人机交互技术", "传感器技术", "动态环境建模技术"], "answer": 0, "exp": "虚拟现实关键技术包括人机交互技术、传感器技术、动态环境建模技术等。蒙特卡洛分析是一种统计模拟方法，不属于VR关键技术。"}, {"year": 2024, "batch": "上半年", "num": 6, "stem": "IT治理活动的主要任务聚焦在全局统筹，价值导向，机制保障，创新发展，文化助推五个方面，其中\"指导建立规范过程管理和痕迹管理，并向利益相关者公开质量设定举措\"属于（）内容。", "options": ["机制保障", "创新发展", "价值导向", "全局统筹"], "answer": 0, "exp": "\"规范过程管理和痕迹管理\"属于机制保障的范畴。"}, {"year": 2024, "batch": "上半年", "num": 7, "stem": "常用的IT审计技术不包括（）。", "options": ["产品分析技术", "风险评估技术", "大数据审计技术", "抽样审计技术"], "answer": 0, "exp": "常用IT审计技术包括风险评估技术、大数据审计技术、抽样审计技术等，不包括产品分析技术。"}, {"year": 2024, "batch": "上半年", "num": 8, "stem": "IT审计业务和服务通常分为IT内部控制审计和IT专项审计，（）属于IT内部控制审计。", "options": ["应用控制审计", "网络与信息安全审计", "数据审计", "信息系统生命周期审计"], "answer": 0, "exp": "应用控制审计属于IT内部控制审计的范畴。"}, {"year": 2024, "batch": "上半年", "num": 9, "stem": "信息系统的运维和服务中，IT服务管理是通过主动管理和流程的持续改进来确保IT服务交付有效且高效的一组活动，（）不属于IT服务管理的活动。", "options": ["服务台", "事件管理", "配置管理", "过程管理"], "answer": 3, "exp": "IT服务管理活动包括服务台、事件管理、配置管理等，过程管理不属于IT服务管理的活动。"}, {"year": 2024, "batch": "上半年", "num": 10, "stem": "软件过程能力成熟度模型(CSMM)包括治理、开发与交付、管理与支持、（）四个能力域。", "options": ["数据管理", "组织管理", "战略管理", "运营管理"], "answer": 1, "exp": "CSMM包括治理、开发与交付、管理与支持、组织管理四个能力域。"}, {"year": 2024, "batch": "上半年", "num": 11, "stem": "信息安全管理的CIA三要素指的是（）。", "options": ["一致性、可用性、完整性", "保密性、有效性、可用性", "一致性、可用性、有效性", "保密性、完整性、可用性"], "answer": 3, "exp": "CIA三要素：Confidentiality（保密性）、Integrity（完整性）、Availability（可用性）。"}, {"year": 2024, "batch": "上半年", "num": 12, "stem": "（）定位于在并发事务中保证数据库中数据的逻辑一致性。", "options": ["保证数据的操作完整性", "保证数据库的完整性", "保证数据的语义完整性", "防止非法的数据访问"], "answer": 0, "exp": "数据的操作完整性定位于在并发事务中保证数据库中数据的逻辑一致性。"}, {"year": 2024, "batch": "上半年", "num": 13, "stem": "在应用集成中，有多个组件帮助协调连接各种应用。其中（）利用特定的数据结构，帮助开发人员快速访问其他应用的功能。", "options": ["事件驱动型操作", "API", "数据映射", "RNN"], "answer": 1, "exp": "API（应用程序编程接口）利用特定的数据结构，帮助开发人员快速访问其他应用的功能。"}, {"year": 2024, "batch": "上半年", "num": 14, "stem": "依据ISSE-CMM中公共特性的成熟度等级定义，（）不属于ISSE-CMM的Level2:规划和跟踪级。", "options": ["将过程域执行的方法形成标准化和程序化", "对组织的标准化过程组进行裁剪文档", "在执行过程域中，使用文档化的标准和程序", "验证过程与可用标准的一致性"], "answer": 1, "exp": "对组织的标准化过程组进行裁剪文档属于Level3（充分定义级）的特征，不属于Level2。"}, {"year": 2024, "batch": "上半年", "num": 15, "stem": "价值交付系统包括项目如何创造价值、价值交付组件和信息流。其中，价值交付组件包括（）。\n\n①战略；②项目组合；③项目集；④项目；⑤运营；⑥产品；⑦市场环境", "options": ["②③④⑤⑥", "②③④⑥⑦", "①②③④⑤", "①②③④⑥"], "answer": 0, "exp": "价值交付组件包括项目组合、项目集、项目、运营、产品，不包括战略和市场环境。"}, {"year": 2024, "batch": "上半年", "num": 16, "stem": "关于项目经理的描述，不正确的是（）。", "options": ["项目经理是发起人、团队成员与其他干系人之间的沟通者", "项目经理领导项目团队实现项目目标", "项目经理应该时刻关注行业的最新发展趋势", "项目经理不可以是临时被委任的外部顾问"], "answer": 3, "exp": "项目经理可以是临时被委任的外部顾问，选项D描述不正确。"}, {"year": 2024, "batch": "上半年", "num": 17, "stem": "关于可行性研究的描述，正确的是（）。", "options": ["试验室和中间工厂的试验是初步可行性研究的主要内容", "详细可行性研究一般是在对市场或者客户情况进行调查后，对项目进行的初步评估", "初步可行性研究与详细可行性研究在占有资源和研究细节方面是相同的", "辅助研究用于解决项目的核心问题，为判断是否具备必要的技术、实验、人力条件提供支持"], "answer": 3, "exp": "辅助研究（也称为功能研究或专题研究）用于解决项目的核心问题。"}, {"year": 2024, "batch": "上半年", "num": 18, "stem": "项目评估指在（）的基础上，由（）根据国家颁布的政策、法规、方法、参数和条例等条件下进行评价、分析和论证。", "options": ["项目立项申请；项目承建方", "项目可行性研究；项目建设方", "项目立项申请；第三方", "项目可行性研究；第三方"], "answer": 3, "exp": "项目评估是在项目可行性研究的基础上，由第三方进行评价、分析和论证。"}, {"year": 2024, "batch": "上半年", "num": 19, "stem": "能够影响\"制订项目管理计划\"过程的组织过程资产包括（）。\n\n①组织的标准政策 ②变更控制程序 ③历史项目进度网络图 ④特定行业的项目管理知识体系 ⑤法律法规和安全标准 ⑥历史信息和经验教训知识库", "options": ["①②③⑥", "①③⑤⑥", "①③④⑥", "①②④⑤"], "answer": 0, "exp": "组织过程资产包括组织的标准政策、变更控制程序、历史项目进度网络图、历史信息和经验教训知识库。④⑤属于事业环境因素。"}, {"year": 2024, "batch": "上半年", "num": 20, "stem": "项目整合管理过程中，\"实施已批准的变更\"在（）过程中开展。", "options": ["实施整体变更控制", "指导与管理项目工作", "管理项目知识", "监控项目工作"], "answer": 1, "exp": "\"实施已批准的变更\"是在\"指导与管理项目工作\"过程中开展的。"}, {"year": 2024, "batch": "上半年", "num": 21, "stem": "监控项目工作过程中，出现偏差时，需使用（）在多个方案中选择要执行的纠正措施和预防措施；需使用（）技术确定最节约成本的纠正措施；需使用（）技术对范围、进度和成本绩效进行综合分析。", "options": ["偏差分析、备选方案分析、成本效益分析", "备选方案分析、成本效益分析、挣值分析", "备选方案分析、偏差分析、成本效益分析", "偏差分析、备选方案分析、挣值分析"], "answer": 1, "exp": "备选方案分析用于选择纠正/预防措施，成本效益分析确定最节约成本的措施，挣值分析用于综合分析范围、进度和成本绩效。"}, {"year": 2024, "batch": "上半年", "num": 22, "stem": "关于范围管理的描述，正确的是（）。", "options": ["定义范围管理是为了记录如何定义、确认和控制项目范围及产品范围，而创建范围管理计划的过程", "范围管理计划包含配置管理活动和需求优先级排序过程", "范围管理计划是非常详细的正式的计划", "规划范围管理的作用是在整个项目期间对如何管理范围提供指南和方向"], "answer": 3, "exp": "规划范围管理的作用是在整个项目期间对如何管理范围提供指南和方向。"}, {"year": 2024, "batch": "上半年", "num": 23, "stem": "项目范围说明包括的内容有（）。\n\n①产品范围描述；②需求跟踪矩阵；③项目除外责任；④干系人登记册；⑤可交付成果；⑥验收标准", "options": ["①②④⑥", "①③⑤⑥", "①②③⑤", "①②⑤⑥"], "answer": 1, "exp": "项目范围说明包括产品范围描述、项目除外责任、可交付成果、验收标准。需求跟踪矩阵和干系人登记册不属于范围说明书内容。"}, {"year": 2024, "batch": "上半年", "num": 24, "stem": "（）包括收到的变更请求的数量，接受的变更请求的数量或者确认和完成的可交付成果的数量；控制范围过程产生的（）包括收到的变更的分类、识别的范围偏差和原因、偏差对进度和成本的影响，以及对将来范围绩效的预测。", "options": ["工作绩效报告；工作绩效信息", "工作绩效数据；工作绩效信息", "工作绩效信息；工作绩效报告", "工作绩效数据；工作绩效报告"], "answer": 1, "exp": "工作绩效数据是原始数据（收到的数量等），控制范围产生的工作绩效信息是经过分析的信息（偏差分类、原因等）。"}, {"year": 2024, "batch": "上半年", "num": 25, "stem": "关于定义活动过程的描述，不正确的是（）。", "options": ["定义活动主要由项目经理主导，也需要其他项目团队成员参与", "定义活动完成后，应形成一份详细的活动清单", "定义活动输出的里程碑清单是合同要求的强制性的重要时间节点和事件", "定义活动过程中必须考虑项目的时间限制和预算约束"], "answer": 2, "exp": "里程碑清单中的里程碑可以是强制性的（合同要求），也可以是选择性的（历史信息），不全是合同要求的强制性的。"}, {"year": 2024, "batch": "上半年", "num": 26, "stem": "（）不属于排列活动顺序过程的工具与技术。", "options": ["关键路径法", "提前量和滞后量", "紧前关系绘图法", "箭线图法"], "answer": 0, "exp": "关键路径法属于\"制定进度计划\"过程的工具与技术，不属于\"排列活动顺序\"过程。"}, {"year": 2024, "batch": "上半年", "num": 27, "stem": "在一个复杂的信息系统项目中，由于资源限制，项目经理发现关键资源经常在不同的项目任务之间被重新分配，这导致项目进度频繁延误和质量波动，为了有效控制资源并减少对进度延迟和成本超支的影响，项目经理优先采取的措施是（）。", "options": ["增加资源储备以应对未来的资源需求波动", "严格限制资源在项目间的共享，确保资源专注于当前任务", "实施资源平衡策略，优化不同任务间的资源分配", "缩减项目范围以匹配可用资源的能力"], "answer": 2, "exp": "资源平衡策略是优化资源分配、解决资源冲突的有效方法。"}, {"year": 2024, "batch": "上半年", "num": 28, "stem": "可用于控制进度过程的数据分析技术不包括（）。", "options": ["备选方案分析", "偏差分析", "迭代燃尽图", "趋势分析"], "answer": 0, "exp": "控制进度的数据分析技术包括偏差分析、迭代燃尽图、趋势分析等，不包括备选方案分析。"}, {"year": 2024, "batch": "上半年", "num": 29, "stem": "关于成本管理的描述，不正确的是：（）", "options": ["在项目过程中，不应只关心完成项目活动所需资源的成本，也需考虑项目决策对项目最终产品的使用和维护成本的影响", "成本估算和成本预算是两个过程，即使是很小的项目，也需要由不同的人员来分别完成，以保证估算和预算过程的客观性和独立性", "全生命周期成本管理经常与价值工程技术结合使用，用于降低成本，缩短时间，提高项目可交付成果的质量和绩效，并优化决策过程", "项目成本管理应当考虑项目干系人的需要，不同的项目干系人可能在不同的时间以不同的方式测算项目的成本"], "answer": 1, "exp": "成本估算和成本预算虽然是两个过程，但对于小项目，可以由同一个人完成，不一定需要不同人员。"}, {"year": 2024, "batch": "上半年", "num": 30, "stem": "成本管理计划中通常不会规定（）。", "options": ["精确度", "准确度", "控制临界", "薪酬结构"], "answer": 3, "exp": "成本管理计划通常规定精确度、准确度、控制临界值等，薪酬结构不在其中。"}, {"year": 2024, "batch": "上半年", "num": 31, "stem": "关于制定预算的描述，不正确的是（）。", "options": ["项目预算包括经批准用于执行项目的全部资金", "成本基准是经过批准且按时间段分配的项目预算", "制定预算过程的主要作用是确定项目所需资金", "制定预算是汇总所有单个活动或工作包的估算成本，建立一个经批准的成本基准的过程"], "answer": 2, "exp": "制定预算的主要作用是汇总各个活动或工作包的估算成本，确定成本基准。\"确定项目所需资金\"不是其主要作用的准确描述。"}, {"year": 2024, "batch": "上半年", "num": 32, "stem": "在执行质量管理相关过程时，质量经理对提交的成果进行了审查，将发现的问题记录并给出了纠正措施建议，该质量经理正在执行（）过程。", "options": ["控制质量", "管理质量", "规划质量管理", "持续改进"], "answer": 0, "exp": "对提交成果进行审查、发现问题并给出纠正措施属于\"控制质量\"过程。"}, {"year": 2024, "batch": "上半年", "num": 33, "stem": "关于\"管理质量\"过程的描述，不正确的是（）。", "options": ["管理质量是把组织的质量政策用于项目，并将质量管理计划转化为可执行的质量活动的过程", "管理质量是所有人的共同职责，包括项目经理、项目团队、项目发起人、执行组织的管理层", "管理质量包括所有质量保证活动，与产品设计和过程改进无关", "管理质量过程需要在整个项目期间开展"], "answer": 2, "exp": "管理质量不仅包括质量保证活动，还涉及产品设计和过程改进。"}, {"year": 2024, "batch": "上半年", "num": 34, "stem": "常用于分析和评估改进机会的两种质量改进工具是PDCA和（）。", "options": ["流程图", "六西格玛", "决策树分析", "蒙特卡洛模拟"], "answer": 1, "exp": "PDCA和六西格玛是两种常用的质量改进工具。"}, {"year": 2024, "batch": "上半年", "num": 35, "stem": "由于每个项目都是独特的，项目经理可以根据需要对项目资源管理过程进行裁剪。裁剪时考虑的因素不包括（）。", "options": ["物理位置", "团队管理", "沟通技术", "生命周期方法"], "answer": 2, "exp": "资源管理裁剪考虑因素包括物理位置、团队管理、生命周期方法等，沟通技术不属于资源管理裁剪因素。"}, {"year": 2024, "batch": "上半年", "num": 36, "stem": "在获取资源过程中，（）情况下不需要采用预分派。", "options": ["项目需要采购外部资源", "在竞标过程中承诺分派特定人员进行项目工作", "在完成资源管理计划的前期工作之前，制定项目章程过程或其他过程已经制定了某些团队成员的工作", "项目取决于特定人员的专有技能"], "answer": 0, "exp": "采购外部资源不属于预分派情况。预分派适用于竞标承诺、项目章程已指定、依赖特定技能等情况。"}, {"year": 2024, "batch": "上半年", "num": 37, "stem": "项目沟通管理是确保及时、正确地产生、收集、分发、（）和处理项目信息所需的过程。", "options": ["存储", "分析", "接收", "分享"], "answer": 0, "exp": "项目沟通管理确保及时、正确地产生、收集、分发、存储和处理项目信息。"}, {"year": 2024, "batch": "上半年", "num": 38, "stem": "\"监督沟通\"过程采用的措施不包括（）。", "options": ["整理经验教训、开展团队观察", "审查问题日志、评估变更", "开展客户满意度调查", "识别和确定沟通需求"], "answer": 3, "exp": "\"识别和确定沟通需求\"属于\"规划沟通管理\"过程，不属于\"监督沟通\"过程。"}, {"year": 2024, "batch": "上半年", "num": 39, "stem": "在一个大型信息系统项目中，项目经理发现尽管已经建立了沟通机制，但团队间的沟通依然不顺畅，项目风险不断上升。项目经理应优先采取的措施是（）。", "options": ["监督沟通活动执行情况，审查并优化现有沟通机制", "引入新的沟通工具，提高信息传递效率", "增加每周的团队会议次数，强制团队成员交流", "对团队成员进行沟通技巧培训，提升沟通质量"], "answer": 0, "exp": "首先应该监督现有沟通机制的执行情况，审查并优化，而不是直接更换工具或增加会议。"}, {"year": 2024, "batch": "上半年", "num": 40, "stem": "关于规划风险管理过程的描述，不正确的是（）。", "options": ["规划风险管理在项目实施阶段开始，并在项目执行期间持续进行", "规划风险管理是定义如何实施项目风险管理活动的过程", "规划风险管理的主要作用是确保风险管理的水平、方法和可见度与项目风险程度相匹配", "干系人分析法可用于规划风险管理过程"], "answer": 0, "exp": "规划风险管理应在项目构思阶段就开始，不是在实施阶段才开始。"}, {"year": 2024, "batch": "上半年", "num": 41, "stem": "在一个大型项目实施过程中，项目经理发现项目风险已经发生，并且对项目进度和成本产生了显著影响。为了准确评估风险对项目目标的影响程度，项目经理应该采取的定量风险分析技术是（）。", "options": ["风险分类", "风险数据质量评估", "风险概率和影响评估", "敏感性分析"], "answer": 3, "exp": "敏感性分析是定量风险分析技术，用于评估风险对项目目标的影响程度。"}, {"year": 2024, "batch": "上半年", "num": 42, "stem": "在项目执行过程中，项目经理发现项目进展顺利，但某些潜在风险因素仍然存在。为了确保项目能够顺利完成，项目经理应采取（）措施，有效地监督这些风险。", "options": ["增加项目预算，以应对可能出现的风险", "定期进行风险审查会议，并更新风险登记册", "减少项目开支，以降低潜在风险的影响", "分析风险因素对项目的潜在影响，并调整项目计划"], "answer": 1, "exp": "定期进行风险审查会议并更新风险登记册是监督风险的有效措施。"}, {"year": 2024, "batch": "上半年", "num": 43, "stem": "关于采购合同的描述，不正确的是（）。", "options": ["项目经理应确保采购合同的变更管理遵循组织的变更管理流程，以确保合同变更的合规性和有效性", "项目经理无需对采购合同进行定期审查，因为合同条款一旦确定就不会发生变化", "采购合同应明确规定项目的验收标准和方法，以确保交付成果符合项目要求", "合同中的违约责任条款是为了在发生违约情况时，双方能够依据合同条款进行纠纷解决"], "answer": 1, "exp": "项目经理需要对采购合同进行定期审查，合同条款可能需要根据实际情况进行调整。"}, {"year": 2024, "batch": "上半年", "num": 44, "stem": "在控制采购过程中，项目经理发现某些供应商提供的产品存在质量问题，并且这些问题可能导致项目延期。项目经理应（）。", "options": ["立即终止与存在问题的供应商合作，并寻找新的供应商", "自行决定采取补救措施，如增加项目预算或延长项目工期", "首先与供应商沟通，了解问题的原因，并尝试解决或减轻其对项目的影响", "通知高层领导，并等待高层领导的决策后再采取行动"], "answer": 2, "exp": "首先应与供应商沟通了解问题原因，尝试解决问题，而不是直接终止合作或等待上级决策。"}, {"year": 2024, "batch": "上半年", "num": 45, "stem": "在确定项目合同类型时，如果工作性质清楚，但工作量不是很清楚，而且工作不复杂，又需要快速签订合同。这种情况下建议使用（）。", "options": ["成本加激励费用合同", "总价合同", "成本补偿合同", "工料合同"], "answer": 3, "exp": "工料合同适用于工作性质清楚但工作量不确定、工作不复杂且需要快速签订合同的情况。"}, {"year": 2024, "batch": "上半年", "num": 46, "stem": "关于干系人参与计划的描述，不正确的是（）。", "options": ["干系人参与计划是项目管理计划的组成部分", "干系人参与计划基于项目的需要和干系人的期望而制定", "干系人参与计划是识别干系人过程的输出", "干系人参与计划制订了干系人有效参与和执行项目决策的策略和行动"], "answer": 2, "exp": "干系人参与计划是\"规划干系人参与\"过程的输出，不是\"识别干系人\"过程的输出。"}, {"year": 2024, "batch": "上半年", "num": 47, "stem": "项目经理根据干系人的需求、期望、利益和对项目的潜在影响，制定项目干系人参与项目的方法，则该项目经理正在执行（）过程。", "options": ["规划干系人参与", "识别干系人", "管理干系人参与", "监督干系人参与"], "answer": 0, "exp": "根据干系人的需求、期望制定参与方法属于\"规划干系人参与\"过程。"}, {"year": 2024, "batch": "上半年", "num": 48, "stem": "监督干系人参与时，（）用于确定干系人群体和个人在项目任何特定时间的状态。", "options": ["根本原因分析", "优先级排序", "职责分配矩阵", "干系人分析"], "answer": 3, "exp": "干系人分析用于确定干系人群体和个人在项目任何特定时间的状态。"}, {"year": 2024, "batch": "上半年", "num": 49, "stem": "有效执行规划绩效域，能够达到的目标不包括（）。", "options": ["项目以有条理、协调一致的方式推进", "可以根据新出现的和不断变化的需求进行调整", "对实物资源进行了有效管理", "以系统的方法交付项目成果"], "answer": 2, "exp": "\"对实物资源进行了有效管理\"不属于规划绩效域的目标。"}, {"year": 2024, "batch": "上半年", "num": 50, "stem": "交付绩效域的绩效要点包括（）。\n\n①质量；②成本；③风险；④可交付物；⑤价值的交付", "options": ["①②③", "②③④", "①④⑤", "②④⑤"], "answer": 2, "exp": "交付绩效域的绩效要点包括质量、可交付物、价值的交付。"}, {"year": 2024, "batch": "上半年", "num": 51, "stem": "探索各种选项，权衡包括时间与成本、质量与成本、风险与进度、进度与质量等多种因素，在整个过程中，舍弃无效或次优的替代方案，这种不确定性应对方法是（）。", "options": ["集合设计", "坚韧性", "多种结果", "收集信息"], "answer": 0, "exp": "集合设计是探索多种选项、权衡多种因素、舍弃次优方案的不确定性应对方法。"}, {"year": 2024, "batch": "上半年", "num": 52, "stem": "关于配置审计的描述，不正确的是（）。", "options": ["审计软件即使发现不一致的情况，也不允许自动更新配置库或配置管理数据库，必须由有关负责人调查后再进行更新", "配置审计也称配置审核或配置评价，包括功能配置审计和物理配置审计", "功能配置审计是审计配置项的完整性，物理配置审计是审计配置项的一致性", "验证配置项的开发已圆满完成属于功能配置审计"], "answer": 2, "exp": "功能配置审计是审计配置项的一致性（功能是否与需求一致），物理配置审计是审计配置项的完整性（物理构成是否完整）。选项C描述颠倒了。"}, {"year": 2024, "batch": "上半年", "num": 53, "stem": "对于信息系统开发项目来说，其文档一般分开发文档、产品文档和管理文档。不属于开发文档的是（）。", "options": ["软件集成计划", "安全和测试信息", "配置管理计划", "可行性研究报告"], "answer": 2, "exp": "配置管理计划属于管理文档，不属于开发文档。"}, {"year": 2024, "batch": "上半年", "num": 54, "stem": "项目组合生命周期由（）4个阶段组成。", "options": ["规划、执行、监控、收尾", "规划、执行、监控、改进", "启动、规划、执行、收尾", "启动、规划、执行、优化"], "answer": 3, "exp": "项目组合生命周期包括启动、规划、执行、优化四个阶段。"}, {"year": 2024, "batch": "上半年", "num": 55, "stem": "OPM框架的关键要素包括（）。", "options": ["OPM战略、OPM方法论、知识管理和人才管理", "OPM战略、OPM方法论、风险管理和人才管理", "OPM治理、OPM方法论、知识管理和风险管理", "OPM治理、OPM方法论、知识管理和人才管理"], "answer": 3, "exp": "OPM框架关键要素包括OPM治理、OPM方法论、知识管理和人才管理。"}, {"year": 2024, "batch": "上半年", "num": 56, "stem": "（）用于生产和提供优秀解决方案的能力域。", "options": ["行动", "提高", "管理", "使能"], "answer": 0, "exp": "\"行动\"能力域用于生产和提供优秀解决方案。"}, {"year": 2024, "batch": "上半年", "num": 57, "stem": "数字化转型是建立在数字化转换、数字化升级基础上，进一步触及组织核心业务，以新建一种（）为目标的高层次转型。", "options": ["组织模式", "评估模式", "技术模式", "业务模式"], "answer": 3, "exp": "数字化转型以新建一种业务模式为目标。"}, {"year": 2024, "batch": "上半年", "num": 58, "stem": "组织在数字化转型中，（）是转型成功与否的关键要素，使组织具备长期竞争优势。", "options": ["组织数字营销", "数字化产品和服务", "数字人才队伍", "组织数字文化"], "answer": 3, "exp": "组织数字文化是数字化转型成功的关键要素。"}, {"year": 2024, "batch": "上半年", "num": 59, "stem": "组织通用治理中，组织在分析和回顾战略实施过程中进行创新和改进的要素包括（）。\n\n①内外部发展环境对战略规划的影响 ②在业务增长，发展趋势等方面的预测及其与实际的差异 ③提升业务增长和盈利的措施 ④竞争优势和发展水平分析及措施 ⑤流程规划和知识管理", "options": ["①②③④", "①③④⑤", "②③④⑤", "①②④⑤"], "answer": 0, "exp": "战略实施创新改进要素包括①②③④，⑤流程规划和知识管理不属于此范畴。"}, {"year": 2024, "batch": "上半年", "num": 60, "stem": "（）通过财务、客户、内部运营、学习与成长4个角度，将组织战略目标逐层分解转化为细化指标。", "options": ["目标管理法", "平衡计分卡法", "硬性分布法", "尺度评价表法"], "answer": 1, "exp": "平衡计分卡法从财务、客户、内部运营、学习与成长四个角度分解战略目标。"}, {"year": 2024, "batch": "上半年", "num": 61, "stem": "流程管理中，组织战略执行保障体系包含战略控制层、流程执行层、系统支撑层三层。其中，（）是战略执行落地的核心枢纽；预算考核属于（）。", "options": ["流程执行层；系统支撑层", "战略控制层；系统支撑层", "战略控制层；流程执行层", "流程执行层；战略控制层"], "answer": 3, "exp": "流程执行层是战略执行落地的核心枢纽；预算考核属于战略控制层。"}, {"year": 2024, "batch": "上半年", "num": 62, "stem": "某企业管理层采取纠偏措施缩小目标与实际业绩之间的差距。该企业正在执行（）阶段的营销活动。", "options": ["市场营销组织", "市场营销执行", "市场营销控制", "市场营销分析"], "answer": 2, "exp": "采取纠偏措施缩小目标与实际业绩差距属于市场营销控制阶段。"}, {"year": 2024, "batch": "上半年", "num": 63, "stem": "专利分类中，（）指对产品、方法或者其改进所提出的新的技术方案；（）指对产品的形状、构造或者其结合所提出的适于实用的新的技术方案。", "options": ["实用新型、发明", "实用新型、外观设计", "发明、外观设计", "发明、实用新型"], "answer": 3, "exp": "发明是对产品、方法或其改进提出的新技术方案；实用新型是对产品形状、构造或其结合提出的适于实用的新技术方案。"}, {"year": 2024, "batch": "上半年", "num": 64, "stem": "关于数据安全法的描述，不正确的是（）。", "options": ["现行《中华人民共和国数据安全法》于2021年9月1日起正式施行", "数据安全法延续了网络安全法生效以来的\"一轴两翼三级\"的监管体系，通过多方共同参与实现各地方各部门对工作集中收集和产生数据的安全管理", "数据安全法从数据安全与发展、数据安全制度、数据安全保护义务、政务数据安全与开放的角度对数据安全保护的义务和相应法律责任进行规定", "数据安全法是数据安全领域最高位阶的专门法，与网络安全法一起补充了《中华人民共和国国家安全法》框架下的安全治理法律体系"], "answer": 1, "exp": "选项B的描述不准确。"}, {"year": 2024, "batch": "上半年", "num": 65, "stem": "国家标准（）为信息技术服务体系的建立提供了范围基础。", "options": ["《信息技术服务从业人员能力评价要求》", "《信息技术服务安全要求》", "《信息技术服务基本要求》", "《信息技术服务分类与代码》"], "answer": 3, "exp": "《信息技术服务分类与代码》为信息技术服务体系的建立提供了范围基础。"}, {"year": 2024, "batch": "上半年", "num": 66, "stem": "投资100万，年利率10%，按复利法计算，则3年后本利和约为（）万元。", "options": ["130", "150", "121", "133"], "answer": 3, "exp": "100 × (1+10%)³ = 100 × 1.331 = 133.1 ≈ 133万元。"}, {"year": 2024, "batch": "上半年", "num": 67, "stem": "某项目有四个方案均能满足要求。在基准折现率为10%情况下，根据费用现值法，最优方案是（）。", "options": ["甲", "乙", "丙", "丁"], "answer": 2, "exp": "根据费用现值法，选择费用现值最小的方案，即丙方案。"}, {"year": 2024, "batch": "上半年", "num": 68, "stem": "两家企业生产同种产品，为抢占市场规模，每家企业都制定了三个市场推销策略。则双方各应采用哪种策略（）。", "options": ["甲企业选择策略2，乙企业选择策略2", "甲企业选择策略1，乙企业选择策略2", "甲企业选择策略1，乙企业选择策略3", "甲企业选择策略3，乙企业选择策略1"], "answer": 0, "exp": "根据博弈论的极大极小策略（鞍点法），双方各选择策略2。"}, {"year": 2024, "batch": "上半年", "num": 69, "stem": "某公司承接一智能会议信息系统项目，有4个方案可供选择。根据绘制决策法，该公司应选择方案（）。", "options": ["甲", "乙", "丙", "丁"], "answer": 1, "exp": "根据决策树分析法计算各方案的期望值，乙方案为最优选择。"}, {"year": 2024, "batch": "上半年", "num": 70, "stem": "某项目有4个硬件的生产任务需要完成，有4个硬件厂商可选择，每个厂商只能分配一个任务。则4个硬件生产完成的总时间最短为（）。", "options": ["25", "26", "27", "28"], "answer": 1, "exp": "使用匈牙利算法求解指派问题，最优分配方案总时间为26。"}, {"year": 2024, "batch": "上半年", "num": 71, "stem": "() uses the data and results from the () process to reflect the overall quality status of the project to the stakeholders.", "options": ["Control Quality; plan quality management", "Plan Quality Management; manage quality", "Manage Quality; control quality", "Control Quality; manage quality"], "answer": 2, "exp": "Manage Quality uses the data and results from the Control Quality process to reflect the overall quality status of the project to the stakeholders."}, {"year": 2024, "batch": "上半年", "num": 72, "stem": "How frequently the risks are being reviewed, this should record in ().", "options": ["Risk Management Plan", "Issue Log", "Risk Register", "Risk Report"], "answer": 0, "exp": "The frequency of risk reviews should be recorded in the Risk Management Plan."}, {"year": 2024, "batch": "上半年", "num": 73, "stem": "Project Communications Management consists of two parts. The first part is developing a strategy to ensure communication is effective for stakeholders. The second part is carrying out the activities necessary to implement the ().", "options": ["communication; tools", "communication; technology", "communication; cost", "communication; strategy"], "answer": 3, "exp": "The second part is carrying out the activities necessary to implement the communication strategy."}, {"year": 2024, "batch": "上半年", "num": 74, "stem": "() is the process of specifying the approach and identifying potential sellers.", "options": ["Plan Procurement Management", "Close Procurement Management", "Control Procurement", "Conduct Procurement"], "answer": 0, "exp": "Plan Procurement Management is the process of specifying the approach and identifying potential sellers."}, {"year": 2024, "batch": "上半年", "num": 75, "stem": "The project manager should use () tool for the purpose to report on the work remaining for projects.", "options": ["cumulative flow diagram", "burndown chart", "forecast estimation", "earned value"], "answer": 1, "exp": "A burndown chart is used to report on the work remaining for projects."}, {"year": 2025, "batch": "上半年", "num": 1, "stem": "在项目成本管理中，（）是制定预算过程的输入，（）是制定预算过程的输出。", "options": ["风险登记册 成本预测", "项目资金需求 成本基准", "协议 成本基准", "成本估算 变更请求"], "answer": 2, "exp": "协议是制定预算过程的输入，成本基准是制定预算过程的输出。"}, {"year": 2025, "batch": "上半年", "num": 2, "stem": "关于转型升级描述正确的是：（）。", "options": ["数字化转型指标应与传统关键绩效指标保持一致，以达到前后的效果对比", "数字化转型是应用新一代信息技术，激发数据要素创新驱动潜能，提升生存和发展能力，加速业务优化升级和创新转型", "组织文化是企业的价值导向和行为准则，一般保持稳定不变，组织战略的设计要以组织文化为导向", "数据化转型组织架构及工作机制分为治理层、规划层、实施层、能力层四个层级"], "answer": 1, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 3, "stem": "关于大语言模型的描述，不正确的是：（）。", "options": ["大语言模型可以超越训练数据的知识领域生成内容", "大语言模型支持语言、图像和语音等多种数据类型的处理", "大语言模型的训练需要大量计算资源", "大语言模型使用的参数规模通常可达10亿级以上"], "answer": 1, "exp": "大语言模型（LLM）主要处理文本/语言数据，多模态大模型才支持语言、图像和语音等多种数据类型。"}, {"year": 2025, "batch": "上半年", "num": 4, "stem": "结束项目时，团队希望通过分析资源投入、团队沟通频率等变量与项目质量之间的关联性，以识别影响结果的主要因素。最适用于此场景的数据分析技术是（）。", "options": ["回归分析", "文件分析", "趋势分析", "偏差分析"], "answer": 0, "exp": "回归分析用于分析变量之间的关联性，适合识别影响因素。"}, {"year": 2025, "batch": "上半年", "num": 5, "stem": "对于信息系统开发项目来说，其文档一般分开发文档、产品文档和管理文档。配置管理计划属于（），需求规格说明属于（）。", "options": ["产品文档 管理文档", "管理文档 管理文档", "产品文档 开发文档", "管理文档 开发文档"], "answer": 3, "exp": "配置管理计划属于管理文档，需求规格说明属于开发文档。"}, {"year": 2025, "batch": "上半年", "num": 6, "stem": "适用于识别风险过程的数据收集技术主要包括：（）。\n\n①头脑风暴 ②访谈 ③核查单 ④专家判断 ⑤文件分析", "options": ["③④⑤", "①③④", "②④⑤", "①②③"], "answer": 3, "exp": "识别风险的数据收集技术包括头脑风暴、访谈和核查单。专家判断是工具，文件分析是数据分析技术。"}, {"year": 2025, "batch": "上半年", "num": 7, "stem": "关于项目组合管理的描述，正确的是：（）。", "options": ["项目组合价值管理的主要目标是最大化每个项目的投资回报", "自认为会受到项目组合的成果影响的个人也可当作项目组合干系人", "实现价值是指项目组合中各组件所产生的产物达成的绩效", "项目组合组件层级的干系人主要解决交付策略和分配资源"], "answer": 1, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 8, "stem": "关于项目章程的描述，不正确的是：（）。", "options": ["项目章程中需明确高层级的里程碑计划，但详细资源分配应在后续规划阶段完成", "项目章程用于建立组织内部的合作关系，确保正确交付合同内容", "立项管理文件属于项目文件，制定项目章程时项目经理可以根据需要对其变更", "项目章程可由发起人编制，也可由项目经理与发起机构合作编制"], "answer": 2, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 9, "stem": "数据价值化是指以（）为起点，经历（）、（）阶段，实现数据价值化的经济过程。", "options": ["数据资产化 数据资源化 数据产业化", "数据资源化 数据产业化 数据资本化", "数据资本化 数据资产化 数据资源化", "数据资源化 数据资产化 数据资本化"], "answer": 3, "exp": "数据价值化路径：数据资源化→数据资产化→数据资本化。"}, {"year": 2025, "batch": "上半年", "num": 10, "stem": "关于管理质量相关的描述，正确的是：（）。", "options": ["管理质量就是质量保证", "管理质量的工作属于非一致性成本", "管理质量与产品设计和过程改进无关", "识别无效过程是管理质量的作用之一"], "answer": 3, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 11, "stem": "（）可用于评估风险管理过程的有效性。", "options": ["储备分析", "技术绩效分析", "风险报告", "风险审计"], "answer": 3, "exp": "风险审计用于评估风险管理过程的有效性。"}, {"year": 2025, "batch": "上半年", "num": 12, "stem": "香农将热力学中的熵引入了信息论，熵是系统（）的度量，信息是系统（）的度量。", "options": ["传输速率 错误频率", "无序程度 有序程度", "错误频率 传输速率", "有序程度 无序程度"], "answer": 1, "exp": "熵度量系统的无序程度，信息度量系统的有序程度。"}, {"year": 2025, "batch": "上半年", "num": 13, "stem": "在项目整个生命周期过程中，有效执行项目工作绩效域可以实现预期目标，主要包含：（）。\n\n①对采购进行了有效管理 ②干系人认同项目目标 ③干系人适当的沟通和参与 ④通过持续学习和过程改进提高了团队能力 ⑤对演变情况进行详细说明 ⑥有效处理了变更", "options": ["③④⑤⑥", "②④⑤⑥", "①②③④", "①③④⑥"], "answer": 3, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 14, "stem": "() is the process of identifying and documenting relationships among the project activities.", "options": ["Sequence activities", "Estimate activity durations", "Develop schedule", "Define activities"], "answer": 0, "exp": "Sequence Activities is the process of identifying and documenting relationships among project activities."}, {"year": 2025, "batch": "上半年", "num": 15, "stem": "根据GB/T22239-2019《信息安全技术网络安全等级保护基本要求》某高校对教务管理信息系统定级三级，在对网络进行升级改造时，关于改造方案的设计与实施，做法正确的是（）。", "options": ["将网络拓扑图共享至学校内部技术交流群", "仅对连接有线网络的设备进行身份鉴别", "部署入侵检测系统（IDS）以实现对应用层HTTP、FTP协议命令集的控制", "网络设备选型时选用了具备一定冗余处理能力的设备，并根据历史流量数据规划了网络各个部分的带宽"], "answer": 3, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 16, "stem": "（）如果得不到满足就会影响员工的精神，导致高缺勤率、低生产率，给员工更多空间让他负责，让他成为智囊团，参与决策，是满足员工（）。", "options": ["社会交往的需求 受尊重的需求", "社会交往的需求 自我实现的需求", "自我实现的需求 社会交往的需求", "自我实现的需求 受尊重的需求"], "answer": 1, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 17, "stem": "关于管理干系人参与过程的描述，正确的是：（）。", "options": ["管理干系人参与的活动包括预测、澄清和解决干系人可能在未来引发的问题", "管理干系人参与的主要作用是维持或提升干系人参与活动的效率和效果", "管理干系人参与有助于干系人明确了解项目的目的、目标、收益和风险", "沟通管理计划可作为管理干系人参与过程输入，被纳入项目文件进行管理"], "answer": 2, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 18, "stem": "关于项目、项目集、项目组合的描述，不正确的是：（）。", "options": ["项目组合中的项目集或项目不一定存在彼此依赖或直接相关的关联关系", "大型电网系统所辖项目包括建设输电线路、整合配电和用户端设备等，属于项目集管理", "项目具有明确的目标且范围在整个生命周期中渐进明晰，应采用敏捷型方法管理项目", "项目组合的成功通过项目组合的总体投资效果和实现的效益进行衡量"], "answer": 2, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 19, "stem": "关于直接式存储（DAS）网络接入存储（NAS）的描述不正确的是（）。", "options": ["DAS数据传输协议是SCSI/FC/ATA，NAS数据传输协议是TCP/IP", "DAS不一定采用集中式管理，NAS采用集中式管理", "DAS的容量扩充能力高，NAS的容量扩充能力低", "DAS的传输对象是数据块，NAS的传输对象是文件"], "answer": 2, "exp": "DAS的容量扩充能力低，NAS的容量扩充能力较高。"}, {"year": 2025, "batch": "上半年", "num": 20, "stem": "（）合同适用于卖方履约期将跨越几年时间，或将以不同货币支付价款；基于卖方的实际成本，按照80:20的比例分担超过/低于目标成本的部分应选用（）合同。", "options": ["总价加经济价格调整 成本加激励费用", "总价加激励费用 成本加奖励费用", "总价加激励费用 成本加激励费用", "总价加经济价格调整 成本加奖励费用"], "answer": 0, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 21, "stem": "（）属于区块链的典型应用领域。\n\n①能源交易 ②图像识别与处理 ③内容生成 ④学历认证 ⑤金融交易溯源 ⑥交通路况预测", "options": ["①②③", "②⑤⑥", "③④⑥", "①④⑤"], "answer": 3, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 22, "stem": "某项目活动A的最乐观时间为9天，最悲观时间为21天，最可能时间为12天，客户希望提前2天完成该活动。使用三点估算法，期望持续时间和提前2天完成概率是（）。", "options": ["11天 16%", "13天 16%", "11天 32%", "13天 32%"], "answer": 1, "exp": "期望值 = (9+4×12+21)/6 = 13天。标准差σ = (21-9)/6 = 2天。提前2天即11天，在均值左1个σ处，概率约16%。"}, {"year": 2025, "batch": "上半年", "num": 23, "stem": "某项目经理通过进度绩效测量发现关键路径上的活动延迟了两周，使用关键路径法重新评估并决定快速跟进，同时提交变更请求。上述控制进度过程的直接输出不包括（）。", "options": ["变更请求", "进度预测", "工作绩效信息", "进度基准更新"], "answer": 3, "exp": "进度基准更新属于项目管理计划更新，不是控制进度的直接输出。"}, {"year": 2025, "batch": "上半年", "num": 24, "stem": "依据GB/T44109-2024《信息技术大数据数据治理实施指南》，数据治理实施过程框架包括（）过程、执行过程和改进过程。", "options": ["规划 评价", "战略 监控", "规划 监控", "战略 评价"], "answer": 2, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 25, "stem": "对于新建信息系统的数据源提取，一般适用（）提取法？在（）的基础上分析提取数据源及其属性。", "options": ["自下而上 概念数据模型和逻辑数据模型", "自上而下 概念数据模型和逻辑数据模型", "自上而下 逻辑数据模型和物理数据模型", "自下而上 逻辑数据模型和物理数据模型"], "answer": 1, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 26, "stem": "以下绩效评价方法应用正确的是：（）。", "options": ["对高层管理人员可使用\"关键事件法\"形成最终评估结果", "对不同工作性质的员工进行排序法绩效评价，便于横向对比", "对于具有高度创新和临时性人员较多采用尺度评价法", "平衡计分卡法可将组织战略目标分解为相互平衡的细化指标"], "answer": 3, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 27, "stem": "依据国家标准GB/T36073《数据管理能力成熟度评估模型》，组织的数据应用能力域不包括（）。", "options": ["数据服务", "数据开放共享", "数据分类分级", "数据分析"], "answer": 2, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 28, "stem": "在组织薪酬体系里，直接报酬不包括（）。", "options": ["五险一金", "岗位工资", "股票期权", "绩效工资"], "answer": 0, "exp": "五险一金属于间接报酬（福利），不属于直接报酬。"}, {"year": 2025, "batch": "上半年", "num": 29, "stem": "某公司承接一个轨道交通乘客播放系统项目，表中关于标识符的定义存在（）错误。", "options": ["0", "3", "2", "3"], "answer": 1, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 30, "stem": "某投资项目，初始投入1000万元，按单利计算，第5年底可获得1700万元。如果以相同年利率按复利计算，则第5年底约为（）万元。", "options": ["1800", "2000", "1700", "1900"], "answer": 3, "exp": "单利5年700万利息，年利率=700/(1000×5)=14%。复利：1000×(1+14%)^5 ≈ 1000×1.925 ≈ 1925 ≈ 1900万。"}, {"year": 2025, "batch": "上半年", "num": 31, "stem": "数据集成的目的是为应用提供（）的访问支持，因此集成后的数据必须保证（）。", "options": ["实时 正确性", "实时 完整性", "统一 正确性", "统一 完整性"], "answer": 3, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 32, "stem": "IT治理的目标不包括（）。", "options": ["与业务目标一致", "进行数据决策", "风险管理", "有效利用信息与数据资源"], "answer": 1, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 33, "stem": "某外卖平台中，用户收到基于地理位置的个性化推荐，其背后的技术驱动是（）。", "options": ["云计算实时模拟物流配送效率", "区块链技术提供的数据追踪能力", "大数据技术结合用户历史行为数据分析", "加密算法保护用户隐私的同时生成推荐"], "answer": 2, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 34, "stem": "某项目关键路径上的活动B因供应商延期导致滞后3周，客户要求按原计划交付，且公司无法追加预算。项目经理应优先采取（）。", "options": ["启动快速跟进策略，将活动B与后续活动并行执行", "重新评估活动B的依赖关系，尝试将其从关键路径中移除", "调整非关键路径上的活动资源，优化整体进度计划", "对活动B实施赶工，增加资源投入以追回延误时间"], "answer": 0, "exp": "无法追加预算，排除赶工（需增加成本），应选快速跟进。"}, {"year": 2025, "batch": "上半年", "num": 35, "stem": "关于PEST组织战略分析的描述，不正确的是：（）。", "options": ["既考虑了企业自身的内部条件，又考虑了外部环境的影响", "可以从政策支持、经济态势、技术实现和社会价值等层面制订发展战略", "使企业更能够适应外部环境的变化", "用于评估企业所处于宏观环境对其产生的影响"], "answer": 0, "exp": "PEST分析只分析外部宏观环境（政治、经济、社会、技术），不涉及企业内部条件。SWOT才同时分析内外。"}, {"year": 2025, "batch": "上半年", "num": 36, "stem": "项目经理应尽量熟练掌握所有项目管理知识领域，帮助其将经验、见解、领导力、技术以及商业管理技能运用到项目管理中，体现了项目经理在（）的整合能力。", "options": ["认知层面", "知识层面", "过程层面", "背景层面"], "answer": 0, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 37, "stem": "价值驱动的项目管理知识体系中，项目管理原则包括：（）。\n\n①营造协作的项目团队环境 ②促进干系人有效参与 ③聚焦于价值 ④专注于工作过程和能力 ⑤根据环境进行裁剪 ⑥处理采购事宜 ⑦驾驭复杂性", "options": ["①②③④⑤", "①②③⑤⑦", "①③⑤⑥⑦", "②③④⑤⑥"], "answer": 1, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 38, "stem": "依据GB45438-2025《网络安全技术人工智能生成合成内容标识方法》，属于隐式标识的是（）。", "options": ["交互场景界面包含\"人工智能生成合成\"提示文字", "文本内容使用\"AI\"提示角标", "音频内容起始位置添加节奏的提示音", "文件元数据中添加扩展字段，如\"AIGC\""], "answer": 3, "exp": "文件元数据中添加标识字段属于隐式标识，其他选项都是显式标识。"}, {"year": 2025, "batch": "上半年", "num": 39, "stem": "规划范围管理过程的输出不包括（）。", "options": ["范围管理计划", "质量管理计划", "配置管理活动", "需求管理计划"], "answer": 1, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 40, "stem": "关于数据挖掘与传统数据分析的描述，不正确的是：（）。", "options": ["两者都是主要运用统计学的方法和手段对数据进行分析", "数据挖掘通常是预测型和发现型的，预测未来的情况", "数据挖掘所需的数据量比传统数据分析所需的数据量大", "传统数据分析通常是回顾型和验证型的，分析已经发生了什么"], "answer": 0, "exp": "数据挖掘不仅运用统计学方法，还运用机器学习、人工智能等方法。"}, {"year": 2025, "batch": "上半年", "num": 41, "stem": "某公司承接医疗集团系统升级项目，各医疗机构需求差异较大且部分需求尚未明确。最适合的WBS分解方式是（）。", "options": ["按项目生命周期阶段分解", "采用滚动式规划，先分解已知需求，后续逐步细化", "按主要可交付成果分解", "自上而下逐层细化，先按医疗机构分解"], "answer": 1, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 42, "stem": "（）适用于复杂的干系人大型群体，或在干系人群体内部存在复杂的关系网络，可用于确定已识别干系人的相对重要性。", "options": ["优先级排序", "影响方向", "权力利益方格", "凸显模型"], "answer": 3, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 43, "stem": "（）过程关注整个项目期间的质量，（）过程关注工作需要达到的质量，（）过程关注工作成果与质量要求的比较。", "options": ["规划质量管理 控制质量 管理质量", "管理质量 规划质量管理 控制质量", "规划质量管理 管理质量 控制质量", "控制质量 规划质量管理 管理质量"], "answer": 1, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 44, "stem": "某公司承接一智能会议信息系统项目，4个方案，获得最差、一般、最佳结果的概率分别为0.4、0.5、0.1。使用期望值与标准差决策法，应选择方案（）。", "options": ["方案四", "方案三", "方案二", "方案一"], "answer": 3, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 45, "stem": "（）不属于流程效率的指标。", "options": ["投入产出比", "分段过程域平均处理时长", "项目需求满足率", "一致性质量成本投入"], "answer": 2, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 46, "stem": "在控制范围过程，可更新的主要项目文件是（）。\n\n①需求文件 ②问题日志 ③需求跟踪矩阵 ④经验教训登记册 ⑤绩效测量基准", "options": ["①②③", "②③⑤", "③④⑤", "①③④"], "answer": 3, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 47, "stem": "新型基础设施包括信息基础设施、融合基础设施和创新基础设施三个方面，以下（）属于融合基础设施。", "options": ["智能交通基础设施", "科教基础设施", "算力基础设施", "人工智能基础设施"], "answer": 0, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 48, "stem": "以下测试内容属于黑盒测试方法的是（），该方法属于（）。", "options": ["控制流测试 静态测试", "结构测试 静态测试", "功能测试 动态测试", "代码走查 动态测试"], "answer": 2, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 49, "stem": "某项目经理估算软件开发活动成本时，发现模块与历史项目高度相似，但需引入AI技术导致工作量增加10%。项目经理参考历史功能点成本数据并结合AI复杂度系数调整。主要使用了（）技术。", "options": ["三点估算", "类比估算", "参数估算", "储备分析"], "answer": 2, "exp": "使用功能点成本数据和复杂度系数进行调整属于参数估算。"}, {"year": 2025, "batch": "上半年", "num": 50, "stem": "监督沟通过程的输入不包含（）。", "options": ["已开展的沟通的信息", "计划沟通的实际开展情况", "关于已开展的沟通类型和数量的数据", "项目早期的经验教训"], "answer": 1, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 51, "stem": "() is the process of developing options, selecting strategies, and agreeing on actions to address overall project risk exposure, as well as to treat individual project risks.", "options": ["Plan risk responses", "Plan risk management", "Implement risk responses", "Perform quantitative risk analysis"], "answer": 0, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 52, "stem": "关于项目干系人管理的发展趋势和新兴实践的描述，不正确的是：（）。", "options": ["确保团队都涉及引导干系人参与的活动", "关注干系人有效参与的正面与负面价值", "视受项目影响最大的干系人为合作伙伴", "在限定范围内识别项目的所有干系人"], "answer": 3, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 53, "stem": "When using earned value analysis, the () is compared to actual results to determine if a change, corrective action, or preventive action is necessary.", "options": ["cost baseline", "performance measurement baseline", "schedule baseline", "scope baseline"], "answer": 1, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 54, "stem": "监督是贯穿于整个项目的项目管理活动之一，包括收集、测量和（），以及预测趋势，以便推动（）。", "options": ["分析收集数据 数据分析", "分析测量结果 过程改进", "评估项目绩效 绩效优化", "检查项目风险 风险管理"], "answer": 1, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 55, "stem": "某医疗器械公司研发新型诊断设备，相关法规标准不断更新。该项目适合采用（）的开发方法，项目经理需要具有（）领导风格。", "options": ["适应型 服务型", "适应型 指导型", "预测型 变革型", "预测型 权威型"], "answer": 0, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 56, "stem": "某信息系统近期频繁发生服务中断的故障，应启动（）程序。", "options": ["容量管理", "发布管理", "问题管理", "事件管理"], "answer": 2, "exp": "频繁发生的故障说明存在根本原因需要分析，应启动问题管理。"}, {"year": 2025, "batch": "上半年", "num": 57, "stem": "智慧转移的S8D模型中，属于\"数据→智慧\"过程的是（）。\n\n①通过智慧结构化明确了业务体系层面的内容 ②通过架构可视化实现业务知识模型与经验沉淀的复用和创新 ③通过孪生虚拟化完成物理对象到信息空间的映射 ④通过知识模型化定义业务活动的逻辑关系 ⑤通过数据平台化实现了数据的采集、存储和共享等 ⑥通过计算智能化实现多元条件下的调度和决策", "options": ["②③⑥", "④⑤⑥", "①④⑤", "①②③"], "answer": 0, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 58, "stem": "关于指导与管理项目工作的描述，不正确的是：（）。", "options": ["本过程执行项目管理计划中所确定的工作以实现项目目标", "本过程的主要作用是对项目工作和可交付成果开展综合管理", "变更请求在指导与管理项目工作过程中产生、批准并处理", "项目管理计划的任何组件都可用作指导与管理项目工作的输入"], "answer": 2, "exp": "变更请求在\"指导与管理项目工作\"中产生，但在\"实施整体变更控制\"过程中审批。"}, {"year": 2025, "batch": "上半年", "num": 59, "stem": "关于项目可行性研究的描述，不正确的是（）。", "options": ["初步可行性研究的结果及主要内容基本与详细可行性研究相同，但占有的资源、研究细节方面有较大差异", "可行性研究使用\"前后比较法\"比传统的\"有无比较法\"能更准确地反映项目的真实成本和收益", "经济可行性分析包括支出分析、收益分析、收益投资比、投资回报分析以及敏感性分析等", "可行性研究是在项目建议书被批准之后，进行多方面的调查研究和技术论证"], "answer": 1, "exp": "\"有无比较法\"比\"前后比较法\"更准确。"}, {"year": 2025, "batch": "上半年", "num": 60, "stem": "用较简单的流程、进行更多次测试、选用更可靠的卖方属于（）风险应对策略。延长进度计划或缩小范围属于（）风险应对策略。", "options": ["减轻 减轻", "减轻 规避", "转移 减轻", "接受 规避"], "answer": 1, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 61, "stem": "某项目BAC=560万元，AC=200万元，EV=160万元。已识别风险发生需额外支出20万元，新识别高风险预计需30万元应对。按当前绩效计算EAC=（）。", "options": ["630万元", "730万元", "650万元", "750万元"], "answer": 3, "exp": "CPI = EV/AC = 160/200 = 0.8。EAC = BAC/CPI + 已发生额外成本 = 560/0.8 + 20 + 30 = 700 + 50 = 750万元。"}, {"year": 2025, "batch": "上半年", "num": 62, "stem": "以下沟通方法中，属于推式沟通的是（）。\n\n①新闻稿 ②报告 ③门户网站 ④电子邮件 ⑤电子在线课程 ⑥公众号", "options": ["①③④⑤", "②③⑤⑥", "①②④⑥", "①②③④"], "answer": 2, "exp": "推式沟通是主动发送给接收者，包括新闻稿、报告、电子邮件、公众号。门户网站和在线课程属于拉式沟通。"}, {"year": 2025, "batch": "上半年", "num": 63, "stem": "能够影响获取资源过程的事业环境因素不包含（）。", "options": ["项目资源的采购政策", "有关团队资源的以往经验", "现有组织资源信息", "市场条件和地理位置"], "answer": 0, "exp": "采购政策属于组织过程资产，不属于事业环境因素。"}, {"year": 2025, "batch": "上半年", "num": 64, "stem": "关于规划资源管理过程的数据表现技术的描述，正确的是（）。\n\n①矩阵型可表示高层次角色 ②资源分解结构每向下一层代表更详细描述 ③运营部门在OBS中可看到全部项目职责 ④层次型能反映所有活动和人员 ⑤文本型可详细描述团队成员职责", "options": ["②③⑤", "①③④", "②③④", "①③⑤"], "answer": 0, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 65, "stem": "关于采购管理的描述，正确的是（）。\n\n①控制采购的活动包括关闭合同 ②控制采购的质量是采购系统可靠性的关键决定因素 ③ADR是解决所有索赔和争议的首选方法 ④绩效审查可用于编制完工估算 ⑤市场条件是影响控制采购的事业环境因素", "options": ["①④⑤", "①②⑤", "②④⑤", "②③④"], "answer": 1, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 66, "stem": "组织知识库建设的步骤是（）。\n\n①分析构建目标 ②净化数据与知识去冗 ③知识整序 ④构建知识库框架 ⑤实施和联网 ⑥知识审计与评估", "options": ["①②③④⑤", "①④③⑥⑤", "①④②③⑤", "①②③④⑥"], "answer": 2, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 67, "stem": "关于沟通管理的描述，不正确的是（）。", "options": ["沟通是指用各种可能的方式来发送或接收信息", "管理沟通过程是确保满足项目及其干系人的信息需求", "项目经理的绝大多数时间都用于与团队成员和其他干系人的沟通", "项目沟通管理由制定策略和执行必要活动两部分组成"], "answer": 1, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 68, "stem": "关于新质生产力相关的描述，不正确的是（）。", "options": ["新质生产力发展面临的主要安全挑战是数据泄露与网络攻击风险", "新质生产力能够在全球协作体系中实现价值最大化", "新质生产力的核心驱动力是信息、知识和创新技术", "新质生产力主要依赖传统物质资源要素创造价值"], "answer": 3, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 69, "stem": "项目经理在定义活动过程中，不符合最佳实践的是（）。", "options": ["将跨部门协作工作包整体作为一项活动，标注\"多部门共同负责\"", "使用滚动式规划，近期详细分解，远期分解到里程碑", "将\"客户验收会议\"作为独立活动", "将每个工作包分解为多个活动，持续时间不超过两周"], "answer": 0, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 70, "stem": "某公司为集团开发OA系统，涉及三个开发环境A、B、C，四个测试小组。根据运输问题求解，最低测试成本为（）。", "options": ["2300", "2280", "2270", "2290"], "answer": 1, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 71, "stem": "（）不属于市场营销的宏观环境。", "options": ["人口环境", "政治与社会", "竞争者与客户", "技术态势"], "answer": 2, "exp": "竞争者与客户属于微观环境。"}, {"year": 2025, "batch": "上半年", "num": 72, "stem": "关于项目风险管理过程的描述，不正确的是（）。", "options": ["规划风险应对过程会定义如何实施项目风险管理活动", "实施定性风险分析过程会对风险进行优先级排序", "识别风险过程会识别单个项目风险以及整体项目风险的来源", "实施风险应对过程会执行商定的风险应对计划"], "answer": 0, "exp": "\"定义如何实施项目风险管理活动\"是\"规划风险管理\"过程的工作，不是\"规划风险应对\"。"}, {"year": 2025, "batch": "上半年", "num": 73, "stem": "关于收集需求的描述，不正确的是（）。", "options": ["需求包括发起人和其他干系人的已量化且书面记录的需要和期望", "让干系人积极参与需求的探索和分解工作，能直接促进项目成功", "应该足够详细地挖掘、分析和记录需求，并将其作为范围基准", "需求是指根据特定协议或其他强制性规范，产品、服务或成果必须具备的条件或能力"], "answer": 2, "exp": "需求应作为需求文件和需求跟踪矩阵管理，范围基准由范围说明书、WBS和WBS词典组成。"}, {"year": 2025, "batch": "上半年", "num": 74, "stem": "在管理团队过程中，项目经理对项目团队的影响力主要体现在（）。\n\n①说服他人 ②预测团队成员的行为 ③了解并综合考虑各种观点 ④收集相关信息，在维护相互信任的关系下解决问题并达成一致意见", "options": ["②③④", "①③④", "①②④", "①②③"], "answer": 1, "exp": ""}, {"year": 2025, "batch": "上半年", "num": 75, "stem": "在IT审计流程中，（）是审计实施阶段的工作。", "options": ["进行符合性测试", "编制审计计划", "整理审计证据", "明确审计目的及任务"], "answer": 0, "exp": ""}, {"year": 2026, "batch": "上半年·第二批", "num": 2, "stem": "（ ）is set aside to addressknown uncertainties and implement risk response plans.", "options": ["Project Fund", "Management Reserve", "Contingency Reserve", "Operational Expense"], "answer": 2, "exp": "Contingency Reserve用于已知不确定性和已规划的风险应对；Management Reserve用于未知工作。"}, {"year": 2026, "batch": "上半年·第二批", "num": 3, "stem": "根据2024发布的《国家数据标准体系建设指南》，将（）标准分为开发利用、数据主体、数据治理、训练数据集等，并将数据主体标准划分为（）、企业数据和个人数据。", "options": ["融合应用 行业数据", "数据技术 行业数据", "基础通用 公共数据", "数据资源 公共数据"], "answer": 3, "exp": "指南将数据资源标准细分，并将数据主体分为公共数据、企业数据和个人数据。"}, {"year": 2026, "batch": "上半年·第二批", "num": 4, "stem": "工信部等十部门于2026年3月底联合印发《人工智能科技伦理审查与服务办法（试行）》，其中第三条明确了：开展人工智能科技活动应将科技伦理要求贯穿全过程，遵循增进人类福社、尊重生命权利、坚持公平公正、合理控制风险、（）、保护隐私安全、（）的人工智能科技伦理原则，遵守我国宪法、法律法规和有关规定。", "options": ["保持稳定发展 确保可控可信", "保持公开透明 确保可控可信", "保持公开透明 确保和谐发展", "保持稳定发展 确保和谐发展"], "answer": 1, "exp": "伦理原则原文包含“保持公开透明”和“确保可控可信”。"}, {"year": 2026, "batch": "上半年·第二批", "num": 5, "stem": "关于信息系统设计和实施的描述不正确的是：（）。", "options": ["组织必须从业务战略开始，使用业务战略确定目标，形成业务需求并转换为信息系统架构要求", "集中式架构、分布式架构、面向产品的系统架构是三种常见信息系统体系架构模式", "应用级信息系统除业务应用外还须考虑设备、操作环境、数据库和程序组件", "转换框架将业务战略转化为信息系统架构进而转变为信息系统设计"], "answer": 1, "exp": "常见信息系统体系架构模式并非题述的“集中式、分布式、面向产品”三分法。"}, {"year": 2026, "batch": "上半年·第二批", "num": 6, "stem": "（ ）适用于在干系人群体内存在复杂网络关系时使用（）适用于小型项目、干系人与项目的关系简单且稳定的项目。", "options": ["权力影响方格 凸显模型", "权力利益方格优先级排序", "干系人立方体凸显模型", "凸显模型 权力影响方格"], "answer": 3, "exp": "凸显模型适合复杂干系人关系；权力/影响方格适合关系较简单稳定的项目。"}, {"year": 2026, "batch": "上半年·第二批", "num": 7, "stem": "每个软件项目都有其独特性，因此必要时，可以对项目风险管理过程进行裁剪。裁剪结果将被记录在中，裁剪时应考虑的主要因素包括项目规模、项目复杂性、项目重要性和（）", "options": ["风险管理计划 开发方法", "风险登记表 开发方法", "风险登记表 风险可预测性", "风险管理计划 风险可预测性"], "answer": 0, "exp": "裁剪结果记录于风险管理计划，因素包括项目规模、复杂性、重要性和开发方法。"}, {"year": 2026, "batch": "上半年·第二批", "num": 8, "stem": "变更管理时，为了修正不一致产品或产品组件而进行的有目的的活动被称为（）", "options": ["缺陷补救", "预防措施", "问题日志", "改进措施"], "answer": 0, "exp": "修正不一致产品或产品组件的活动定义为缺陷补救。"}, {"year": 2026, "batch": "上半年·第二批", "num": 9, "stem": "黑盒测试是根据SRS所规定的功能来设计测试用例的方法，一般不包括（）", "options": ["随机测试", "边界值分析", "数据流测试", "等价类划分"], "answer": 2, "exp": "数据流测试属于白盒测试，其他三项可用于黑盒测试。"}, {"year": 2026, "batch": "上半年·第二批", "num": 10, "stem": "《工业和信息化领域人工智能安全治理标准体系建设指南（2025）》规范了人工智能网络安全要求，包括网络安全防护、网络安全监测、网络安全管理和网络安全风险评估。“结合人工智能系统全生命周期不同阶段存在的网络安全风险，明确需要的安全应急响应、模型更新安全、漏洞管理等相关安全措施”，属于（ ）要求。", "options": ["网络安全防护", "网络安全风险评估", "网络安全监测", "网络安全管理"], "answer": 0, "exp": "应急响应、模型更新安全和漏洞管理属于网络安全防护措施。"}, {"year": 2026, "batch": "上半年·第二批", "num": 11, "stem": "在“结束项目或阶段”过程需要参考的组织过程资产包括（），其内容包括经验教训、团队绩效评估和项目评价等。", "options": ["可行性研究报告", "项目评估报告", "项目或阶段收尾指南或要求", "配置管理知识库"], "answer": 2, "exp": "结束项目或阶段会参考组织的项目/阶段收尾指南或要求。"}, {"year": 2026, "batch": "上半年·第二批", "num": 12, "stem": "某项目即将启动，项目经理小王希望能争取到开发部经理小李的大力支持。午餐时小王邀请小李一起去外部就餐。就餐时，小李承诺至少派两名核心骨干加入项目。这种沟通方式属于（）。", "options": ["层级沟通", "正式沟通", "非官方沟通", "外部沟通"], "answer": 2, "exp": "午餐私下争取资源属于非官方沟通。"}, {"year": 2026, "batch": "上半年·第二批", "num": 13, "stem": "“十五五规划纲要”第四篇指出要深入推进（）建设，提升数智化发展水平，其中第十二章提出强化（）。", "options": ["网络强国算力算法数据高效供给", "网络强国数据模型网络安全保障", "数字中国算力算法数据高效供给", "数字中国数据模型网络安全保障"], "answer": 2, "exp": "纲要表述为推进数字中国建设，强化算力算法数据高效供给。"}, {"year": 2026, "batch": "上半年·第二批", "num": 14, "stem": "（ ）measures the degree to which a stakeholder （usually the customer） is willing torecommend a product or service to others，and serves as anindicator of customer loyalty.", "options": ["Net Promoter Score （NPS）", "Return on Investment （ROl）", "Cost Performance Indicator（CPl）", "Key Performance Indicator（KPl）"], "answer": 0, "exp": "愿意向他人推荐产品或服务的程度是净推荐值NPS。"}, {"year": 2026, "batch": "上半年·第二批", "num": 15, "stem": "某项目BAC为100万元，当前AC=50万元，EV=40万元。如果预期项目剩余部分的CPI不变，（）万元；如果未来工作将按计划速度完成，EAC=（）万元。", "options": ["125 100", "110 125", "125 110", "110 100"], "answer": 2, "exp": "CPI=40/50=0.8，按当前CPI：EAC=100/0.8=125；未来按计划：EAC=50+(100-40)=110。"}, {"year": 2026, "batch": "上半年·第二批", "num": 16, "stem": "关于项目成本管理过程的描述，不正确的是：（）", "options": ["项目成本管理包括规划成本管理、估算成本、制定预算、控制成本四个过程", "对易变性高、范围并未完全明确、经常发生变更的项目，必须要进行详细的成本计算", "项目经理可根据需要裁剪项目成本管理过程，裁剪时应考虑知识管理、估算和预算、挣值管理、敏捷方法的使用和治理等因素", "在项目实际进展中，项目成本管理的各过程会相互交叠和相互作用"], "answer": 1, "exp": "范围不明且高变更项目不适合前期进行僵化的详细成本计算。"}, {"year": 2026, "batch": "上半年·第二批", "num": 17, "stem": "监督风险过程中，采用项目执行期间生成的绩效信息，是为了确定：（）。\n①是否按计划执行商定的风险应对措施\n②是否出现新的单个项目风险\n③成本或进度应急储备是否需要修改\n④风险应对策略是否需要制定\n⑤整体项目风险级别是否已改变", "options": ["①②③", "②③④", "②③⑤", "③④⑤"], "answer": 2, "exp": "监督风险关注新风险、储备和整体风险水平；“制定应对策略”不是该过程用绩效信息直接确定的事项。"}, {"year": 2026, "batch": "上半年·第二批", "num": 18, "stem": "（）赋予了物联网（）特性，使得物联网拥有了随时掌握物品准确位置及周边环境的能力。", "options": ["生物识别技术 可跟踪性", "北斗定位技术 互联性", "二维码技术 互联性", "射频识别技术 可跟踪性"], "answer": 3, "exp": "RFID赋予对象唯一识别和可跟踪性。"}, {"year": 2026, "batch": "上半年·第二批", "num": 19, "stem": "关于开发方法和生命周期绩效域与其他绩效域的相互作用的描述，不正确的是（）", "options": ["采用适应型方法时，更侧重服务型领导风格，团队常呈现自我管理特征", "预测型生命周期会提前完成规划，项目过程中不再进行规划调整与更新", "如果交付物存在与监管要求相关的大量风险，j选择预测型方法强化测试、文档及流程管控", "若可交付物存在大量与干系人验收相关的风险，可选用迭代方法先发布最小可行产品以获取反馈"], "answer": 1, "exp": "预测型生命周期仍需滚动更新和变更控制，不是规划后永不调整。"}, {"year": 2026, "batch": "上半年·第二批", "num": 20, "stem": "以下（）不属于项目草程的内容。", "options": ["项目风险", "审批要求", "退出标准", "行业标准"], "answer": 3, "exp": "行业标准属于事业环境因素，不是项目章程的必备内容。"}, {"year": 2026, "batch": "上半年·第二批", "num": 21, "stem": "关于项目文档管理的描述，不正确的是：（）。", "options": ["对信息系统开发项目而言，其文档一般分为开发文档、产品文档和管理文档", "文档的借阅需要依据权限并做好记录", "培训手册和用户指南属于开发文档", "项目阶段报告和项目进度变更记录属于管理文档"], "answer": 2, "exp": "培训手册和用户指南属于产品文档，不是开发文档。"}, {"year": 2026, "batch": "上半年·第二批", "num": 22, "stem": "项目资源管理（）过程的输出中，（）记录了团队成员及其在项目中的角色和职责；（）记录了团队成员工作日、班次、正常营业的上下班时间、周末和公共假期等信息。", "options": ["建设团队 资源分解结构 资源日历", "规划资源管理 资源日历 资源分解结构", "管理团队 物质资源分配单项目 团队派工单", "获取资源项目 团队派工单 资源日历"], "answer": 3, "exp": "获取资源输出项目团队派工单和资源日历。"}, {"year": 2026, "batch": "上半年·第二批", "num": 23, "stem": "某项目团队需要从三个候选技术方案中做出选择。他们从功能性，易用性和成本效益三个方面进行评估，权重分别设置为0.4，0.3，0.3。通过对方案进行加权评分，最终选择了第二方案。项目团队在管理质量过程中采用的工具与技术是（）。", "options": ["成本效益分析", "决策树分析", "根本原因分析", "多标准决策分析"], "answer": 3, "exp": "按多个带权准则比较方案属于多标准决策分析。"}, {"year": 2026, "batch": "上半年·第二批", "num": 24, "stem": "车联网系统是一个“端、管、云”三层体系，其中（）属于云系统能力，（）属于管系统能力。", "options": ["loV寻址和网络可信标识 异构网间通信与漫游", "虚拟化与海量存储loV寻址和网络可信标识", "异构网间通信与漫游实现车辆自组网", "虚拟化与海量存储 实现车辆自组网"], "answer": 3, "exp": "云层提供虚拟化与海量存储；管层承担车辆自组网与互联通信。"}, {"year": 2026, "batch": "上半年·第二批", "num": 25, "stem": "DCMM的数据架构能力域中，在（ ）能力项定义数据相关工作优先级和指定数据责任人。", "options": ["数据分布", "元数据管理", "数据模型", "数据集成与共享"], "answer": 0, "exp": "数据分布能力项涉及数据工作优先级和责任主体。"}, {"year": 2026, "batch": "上半年·第二批", "num": 26, "stem": "关于进度管理计划的描述，不正确的是：（）", "options": ["进度管理计划为编制、监督和控制项目进度建立准则，并明确活动要求", "进度管理计划包括控制临界值，用于监督进度绩效", "进度管理计划应是正式且详细的，且必须经过干系人批准", "进度管理计划需要规定绩效测量规则民用于绩效测量管理"], "answer": 2, "exp": "进度管理计划可正式或非正式、概括或详细，并非必须正式详细。"}, {"year": 2026, "batch": "上半年·第二批", "num": 27, "stem": "（）isanuncertainevent orcondition that，if it occurs，has a positive or negative effect onone or more project objectives.", "options": ["Problem", "Change", "Risk", "lssue"], "answer": 2, "exp": "题干是PMBOK对Risk的定义。"}, {"year": 2026, "batch": "上半年·第二批", "num": 28, "stem": "在（）的过程中，项目团队应用0方法，从“项目可能延误”这一问题出发，不断探讨哪些威胁可能导致该问题，直到挖出技术评估不足、能力建设缺失等深层原因。", "options": ["规划风险管理假设条件和制约因素分析", "监督风险假设条件和制约因素分析", "实施风险应对根本原因分析", "识别风险根本原因分析"], "answer": 3, "exp": "从结果持续追查深层威胁属于识别风险过程的根本原因分析。"}, {"year": 2026, "batch": "上半年·第二批", "num": 29, "stem": "关于虚拟现实与量子计算技术结合的应用，不正确的是：（ ）。", "options": ["量子计算可用于提升虚拟现实系统中三维交互与实时仿真效率", "量子计算可用于加速虚拟现实场景中的复杂环境渲染", "量子计算机目前已广泛应用于虚拟现实的复杂场景构建", "量子机器学习可用于虚拟现实中的智能感知、手势识别、场景理解等"], "answer": 2, "exp": "量子计算尚未在VR复杂场景构建中广泛生产应用。"}, {"year": 2026, "batch": "上半年·第二批", "num": 30, "stem": "关于规划采购管理过程的描述，不正确的是：（）。", "options": ["完成制订采购管理计划后应尽早确定与采购有关的角色和职责", "在制订采购管理计划时所做出的决定也会影响项目进度计划", "规划采购管理过程仅开展一次或仅在项目的预定义点开展", "规划采购管理过程确定是否从项目外部获取货物和服务"], "answer": 0, "exp": "规划采购时应在早期确定角色职责，不是“完成计划后”才尽早确定。"}, {"year": 2026, "batch": "上半年·第二批", "num": 31, "stem": "项目质量管理过程中，（  ）关注工作需要达到的质量，（  ）关注工作成果与质量要求的比较。", "options": ["控制质量 管理质量", "规划质量管理 管理质量", "规划质量管理 控制质量", "管理质量 控制质量"], "answer": 2, "exp": "规划质量管理确定应达到的质量；控制质量把结果与要求比较。"}, {"year": 2026, "batch": "上半年·第二批", "num": 32, "stem": "根据绩效评估的内容，绩效评估一般分为（  ）。", "options": ["过程主导型、技术主导型、行为主导型", "过程主导型、品质主导型、事件驱动型", "效果主导型、技术主导型、事件驱动型", "效果主导型、品质主导型、行为主导型"], "answer": 3, "exp": "绩效评估通常分效果主导型、品质主导型和行为主导型。"}, {"year": 2026, "batch": "上半年·第二批", "num": 33, "stem": "互联网环境下的“无身份社会”带来了更加快捷的社会活动与经济效能，相关参与者可以不用消耗时间精力来完成共同参与者的“身份认定”，这是因为互联网搭建了更高层级的（  ），其通过数据记录、存储、整合与共享等方面的能力，实现了社会活动的一定程度上的复杂校验和过程（  ）。", "options": ["数据共享模式 可优化", "数据共享模式 可回溯", "信任校验模式 可优化", "信任校验模式 可回溯"], "answer": 3, "exp": "数据记录与共享建立更高层级信任校验模式，并使过程可回溯。"}, {"year": 2026, "batch": "上半年·第二批", "num": 34, "stem": "“管理干系人参与”过程用到的项目管理计划组件不包括（  ）。", "options": ["风险管理计划", "沟通管理计划", "进度计划", "变更管理计划"], "answer": 3, "exp": "管理干系人参与使用沟通、风险等计划，不以变更管理计划作为该过程计划组件。"}, {"year": 2026, "batch": "上半年·第二批", "num": 35, "stem": "元宇宙的主要特征包括：沉浸式体验、虚拟身份、（  ）和（  ）。", "options": ["虚拟文化治理 虚拟社会", "虚拟产业治理 虚拟社会", "虚拟空间治理 虚拟经济", "虚拟社会治理 虚拟经济"], "answer": 3, "exp": "元宇宙典型特征包括虚拟社会治理和虚拟经济。"}, {"year": 2026, "batch": "上半年·第二批", "num": 36, "stem": "（  ）不属于项目组合风险管理的活动。", "options": ["测量项目组合投资回报的最大化", "判断风险优先级和相互依赖关系", "结合风险评估结果管理投资选择", "评估项目组合置信水平或可信水平"], "answer": 0, "exp": "风险管理关注风险、依赖和置信水平，不直接以最大化投资回报为风险活动。"}, {"year": 2026, "batch": "上半年·第二批", "num": 37, "stem": "数据要素市场化配置应建立在明确的数据产权、（  ）、定价机制、（  ）、监管机制、法律范围等保障制度的基础上。", "options": ["共享机制 流通机制", "共享机制 分配机制", "交易机制 流通机制", "交易机制 分配机制"], "answer": 3, "exp": "数据要素市场化制度包括交易机制和分配机制。"}, {"year": 2026, "batch": "上半年·第二批", "num": 38, "stem": "在定义项目活动过程中，活动属性不包括（  ）。", "options": ["资源需求", "WBS标识", "WBS字典", "紧前紧后活动"], "answer": 2, "exp": "WBS字典不是单个活动的活动属性。"}, {"year": 2026, "batch": "上半年·第二批", "num": 39, "stem": "采用敏捷或适应型生命周期，在一个迭代开始时，团队将努力确定产品未完成项中，哪些优先级高的未完成项需要在下一次迭代中交付。在每次迭代中，都会重复开展的过程包括：（  ）。\n①收集需求\n②定义范围\n③规划范围\n④创建WBS", "options": ["②③④", "①②③", "①③④", "①②④"], "answer": 3, "exp": "适应型迭代会重复收集需求、定义范围和创建WBS；规划范围管理不在每次迭代重复。"}, {"year": 2026, "batch": "上半年·第二批", "num": 40, "stem": "关于信息安全的描述，不正确的是：（  ）。", "options": ["信息系统的四个安全层次是网络安全、数据安全、内容安全和行为安全", "信息安全的三个主要属性是保密性、完整性和可用性", "UEBA系统架构通常包括数据获取层、算法分析层和场景应用层", "加密技术的两个主要元素是算法和密钥"], "answer": 0, "exp": "教材所述四层通常为设备、数据、内容和行为安全，题项以“网络安全”替代设备安全。"}, {"year": 2026, "batch": "上半年·第二批", "num": 41, "stem": "（）属于市场营销的4P理论中的核心内容。", "options": ["渠道（Place）", "人员（People）", "包装（Package）", "过程（Process）"], "answer": 0, "exp": "4P为Product、Price、Place、Promotion。"}, {"year": 2026, "batch": "上半年·第二批", "num": 42, "stem": "（）属于组织内部事业环境因素。", "options": ["商业数据库", "行业标准", "市场条件", "员工能力"], "answer": 3, "exp": "员工能力是组织内部事业环境因素。"}, {"year": 2026, "batch": "上半年·第二批", "num": 43, "stem": "关于项目干系人管理的描述，不正确的是：（）。", "options": ["项目进入不同生命周期时应开展项目干系人识别与排序", "项目经理和团队的管理干系人的能力决定着项目的成败", "项目干系人会对项目产生积极或消极的影响", "首次识别干系人需要在项目章程批准之后尽快开展"], "answer": 3, "exp": "初始干系人识别参与项目章程制定，不应等章程批准后才开始。"}, {"year": 2026, "batch": "上半年·第二批", "num": 44, "stem": "数据模式描述方法中，（）用来描述数据集、单个实体、属性的摘要信息。", "options": ["图描述方法", "UML图方法", "IDEFIX方法", "数据字典方法"], "answer": 3, "exp": "数据字典描述数据集、实体和属性的摘要信息。"}, {"year": 2026, "batch": "上半年·第二批", "num": 45, "stem": "配置状态报告的主要内容不包括：（）。", "options": ["每个变更申请的状态和已批准的修改实施状态", "每个基线的当前和过去版本，及各版本的比较", "配置管理和变更管理之间的接口控制", "受控配置项的每个后续版本和状态"], "answer": 2, "exp": "配置管理与变更管理接口控制不是配置状态报告的状态内容。"}, {"year": 2026, "batch": "上半年·第二批", "num": 46, "stem": "能够影响“规划资源管理”过程的组织过程资产包括：（）。\n①资源需求\n②人力资源政策\n③资源分解结构\n④物质资源管理程序\n⑤安保政策", "options": ["②④⑤", "①②③", "②③④", "①③④"], "answer": 0, "exp": "人力资源政策、物质资源管理程序和安保政策均属组织过程资产。"}, {"year": 2026, "batch": "上半年·第二批", "num": 47, "stem": "监督沟通时，可应用（）数据表现技术，了解与沟通活动效果有关的信息，对沟通进行必要调整。", "options": ["干系人立方体", "凸显模型", "权力利益方格", "干系人参与度评估矩阵"], "answer": 3, "exp": "干系人参与度评估矩阵可比较期望与实际参与状态并调整沟通。"}, {"year": 2026, "batch": "上半年·第二批", "num": 48, "stem": "关于WBS分解过程的描述，正确的是：（）。", "options": ["完成WBS之后，为了保持需求稳定尽量不对其进行修改", "一个工作单元可以从属于多个上层单元", "WBS的编制不需要所有项目干系人的参与，只需要部分干系人参与", "WBS中的元素必须有人负责，而且只有一个人负责"], "answer": 3, "exp": "WBS每个元素必须明确且唯一责任人。"}, {"year": 2026, "batch": "上半年·第二批", "num": 49, "stem": "（）不属于迭代型与增量型生命周期的特征。", "options": ["在交付期间实时把变更融入项目", "通过用新信息逐渐细化计划来控制风险和成本", "关键干系人定期参与", "分次交付整体项目或产品的各个子集"], "answer": 0, "exp": "实时吸收变更更符合适应型；迭代/增量型通过逐步细化与分次交付控制风险。"}, {"year": 2026, "batch": "上半年·第二批", "num": 50, "stem": "某企业计划3年后购置设备，需资金100000元。若将手头现金一次性存入银行，银行年利率5%，按年复利计息，三年后全部取出正好可以购买该设备。该企业当前最少需存入（）本金。", "options": ["86384元", "86491元", "86274元", "86526元"], "answer": 0, "exp": "现值=100000/(1.05)^3≈86384元。"}, {"year": 2026, "batch": "上半年·第二批", "num": 51, "stem": "问题日志文件在（）过程中被首次创建，随着项目进展在整个生命周期随时都需要对其进行监控。", "options": ["监控项目工作", "指导与管理项目工作", "管理项目知识", "实施整体变更控制"], "answer": 1, "exp": "问题日志在指导与管理项目工作过程中首次创建。"}, {"year": 2026, "batch": "上半年·第二批", "num": 52, "stem": "审计证据的（）是指审计证据能够反映和证实客观经济活动特征的程度，它常受到审计证据的类型、取证的渠道和方式等因素的影响。", "options": ["合法性", "客观性", "充分性", "可靠性"], "answer": 3, "exp": "能反映客观活动且受证据类型、渠道影响的属性是可靠性。"}, {"year": 2026, "batch": "上半年·第二批", "num": 53, "stem": "控制采购过程的工作内容不包括（）。", "options": ["管理各个供应商之间的沟通", "关闭采购合同", "明确采购工作说明书内容", "向供应商支付首笔款项"], "answer": 2, "exp": "采购工作说明书在规划采购时明确，不属于控制采购。"}, {"year": 2026, "batch": "上半年·第二批", "num": 54, "stem": "项目工作绩效域的绩效要点包括（）。\n①专注于工作过程和能力\n②项目估算\n③处理采购事宜\n④度量指标和一致性\n⑤管理沟通和参与\n⑥项目制约因素", "options": ["①②③", "②④⑥", "④⑤⑥", "①③⑤"], "answer": 3, "exp": "项目工作绩效域要点包括过程与能力、采购、沟通和参与。"}, {"year": 2026, "batch": "上半年·第二批", "num": 55, "stem": "某项目团队要求项目成员每周五17:00前向项目经理发送项目周报，该要求应记录在（）中。", "options": ["沟通管理计划", "项目沟通记录", "资源管理计划", "干系人管理计划"], "answer": 0, "exp": "周期、渠道和格式等周报要求写入沟通管理计划。"}, {"year": 2026, "batch": "上半年·第二批", "num": 56, "stem": "在流程管理中，组织流程通常可分为：（）。\n①战略流程\n②管理流程\n③运行流程\n④支持流程\n⑤改进流程", "options": ["①③④", "②③④", "③④⑤", "①③⑤"], "answer": 0, "exp": "组织流程分战略流程、运行流程和支持流程。"}, {"year": 2026, "batch": "上半年·第二批", "num": 57, "stem": "关于项目经理的权力，以下（）属于来自于组织授权的权力。\n①参照权力\n②奖励权力\n③专家权力\n④职位权力\n⑤任免权力", "options": ["①④", "②④", "③⑤", "①②"], "answer": 1, "exp": "奖励权力和职位权力来自组织授权。"}, {"year": 2026, "batch": "上半年·第二批", "num": 58, "stem": "在IT治理典型的方法与标准中，不包括（）。", "options": ["ISO/IEC 38500系列", "GB/T 34960系列", "ISO 31000系列", "COBIT框架"], "answer": 2, "exp": "ISO 31000是风险管理标准，不是IT治理典型标准。"}, {"year": 2026, "batch": "上半年·第二批", "num": 59, "stem": "适用于“收集需求”过程的决策技术，不包括（）。", "options": ["思维导图", "多标准决策分析", "独裁型决策制定", "投票"], "answer": 0, "exp": "思维导图是数据表现技术，不是收集需求的决策技术。"}, {"year": 2026, "batch": "上半年·第二批", "num": 60, "stem": "安全服务包括对等实体认证服务、数据保密服务、数据完整性服务、数据源点认证服务、禁止否认服务等。政府电子公文系统使用数字签名属于（），员工通过电子合同签署平台签署劳务合同属于（）。", "options": ["对等实体认证服务 禁止否认服务", "禁止否认服务 数据源点认证服务", "数据源点认证服务 禁止否认服务", "数据保密服务 对等实体认证服务"], "answer": 2, "exp": "政府公文签名提供数据源点认证；电子合同签名提供禁止否认。"}, {"year": 2026, "batch": "上半年·第二批", "num": 61, "stem": "某公司承接智慧城市项目，资金不足且缺乏AI技术，于是与政府平台、AI企业、运营商成立合资公司，合作完成该项目。该项目采取的风险应对策略是（）。", "options": ["减轻", "分享", "规避", "开拓"], "answer": 1, "exp": "多方合资共同承担并利用机会属于分享策略。"}, {"year": 2026, "batch": "上半年·第二批", "num": 63, "stem": "可信数据空间是基于（）、连接（），实现数据资源共享公用的一种数据流通利用基础设施。", "options": ["共识规则 多方主体", "效益规则 多层网络", "效益规则 多方主体", "共识规则 多层网络"], "answer": 0, "exp": "可信数据空间基于共识规则连接多方主体。"}, {"year": 2026, "batch": "上半年·第二批", "num": 64, "stem": "项目管理过程中，会使用并产生项目管理计划和项目文件两大类文件，属于项目文件的是（）。", "options": ["范围基准", "成本估算", "项目生命周期描述", "开发方法"], "answer": 1, "exp": "成本估算是项目文件；其余属于项目管理计划或计划描述。"}, {"year": 2026, "batch": "上半年·第二批", "num": 65, "stem": "关于应用集成与数据集成的描述，不正确的是：（）。", "options": ["数据集成负责数据的高效存储以及数据的共享与应用", "数据集成是将系统中的数据按一定的规则组织成为一个整体", "应用集成不需要太多的存储空间和计算空间", "应用集成是在功能层面将多个应用直接连接起来"], "answer": 0, "exp": "数据集成侧重跨源组织、转换和共享，“高效存储”不是其核心定义。"}, {"year": 2026, "batch": "上半年·第二批", "num": 66, "stem": "信息系统项目可行性研究过程中，技术可行性分析考虑的因素不包括（）。", "options": ["人力资源的有效性", "技术创新效益", "技术能力的可能性", "物资的可用性"], "answer": 1, "exp": "技术创新效益属于经济效益分析，不是技术可行性因素。"}, {"year": 2026, "batch": "上半年·第二批", "num": 67, "stem": "人力资源管理中，（）工作包括如何管理员工的工资和奖金，按照员工的贡献等因素进行收入分配，如何做到奖惩分明，并通过绩效、福利等措施激励员工。", "options": ["提升", "评价", "维护", "招聘"], "answer": 2, "exp": "工资奖金、福利、奖惩和激励属于人力资源维护。"}, {"year": 2026, "batch": "上半年·第二批", "num": 70, "stem": "某项目根据项目的规模（功能点数FP），并依据组织历史生产率数据（人时/FP）计算项目所需工作量，进而估算项目工期。该项目采用的估算方法是（）。", "options": ["专家判断", "参数估算", "类比估算", "三点估算"], "answer": 1, "exp": "以功能点×历史生产率建立量化关系属于参数估算。"}, {"year": 2026, "batch": "上半年·第二批", "num": 71, "stem": "关于数字化转型指标的相关描述，不正确的是：（）。", "options": ["数字化转型指标应涵盖组织数字化转型业务发展的各个阶段", "数字化转型指标不宜过多也不宜过少", "组织开展数字化转型时，传统的关键业绩指标无法有效衡量数字化组织的绩效", "数字化转型指标应独立于业绩指标，用于客观衡量数字化转型过程的绩效"], "answer": 3, "exp": "数字化转型指标应与组织业绩指标关联，不应彼此独立。"}, {"year": 2026, "batch": "上半年·第二批", "num": 72, "stem": "“材料、设备、服务、汇率、应急储备、管理储备”这六个因素，在估算成本时，应考虑其中的（）个。", "options": ["4", "6", "5", "3"], "answer": 2, "exp": "成本估算考虑材料、设备、服务、汇率和应急储备；管理储备不在成本基准估算内，共5项。"}, {"year": 2026, "batch": "上半年·第二批", "num": 73, "stem": "某公司知识管理过程中，设立专门的知识库，收录所有研发过程中的技术方案、实验数据，失效分析，包括未商业化的技术，防止重复试错。体现了知识管理的（）。", "options": ["共享原则", "积累原则", "交流原则", "评估原则"], "answer": 1, "exp": "持续保存技术方案、实验和失败经验体现知识积累原则。"}, {"year": 2026, "batch": "上半年·第二批", "num": 74, "stem": "“控制范围”过程中，通常会使用到的项目管理计划组件包括：（）。\n①绩效测量基准\n②需求管理计划\n③变更管理计划\n④需求跟踪矩阵\n⑤范围基准\n⑥变更请求", "options": ["①②③⑤", "②③④⑤", "②④⑤⑥", "①③④⑥"], "answer": 0, "exp": "控制范围使用绩效测量基准、需求管理计划、变更管理计划和范围基准；矩阵和变更请求是项目文件/输出。"}, {"year": 2026, "batch": "上半年·第二批", "num": 75, "stem": "开发团队就前端框架选用方案A还是方案B争执不下，项目经理宣布“先按现有技术开发原型，两周后的技术评审会再定”。项目经理采取的冲突解决方法是（）。", "options": ["强迫或命令", "缓和或包容", "妥协或调解", "撤退或回避"], "answer": 3, "exp": "暂时推迟争议和决定属于撤退/回避。"}, {"year": 2026, "batch": "上半年·第一批", "num": 1, "stem": "在控制资源过程中，项目经理发现某实物资源使用效率远低于计划，首先应采取的措施是：", "options": ["分析资源低效使用的根本原因", "调整项目进度计划", "减少该资源的整体投入量", "立即更换该资源的使用人员"], "answer": 0, "exp": "发现资源偏差后，应先执行问题分析并确认根因，再选择调整计划、资源投入或人员等纠正措施。"}, {"year": 2026, "batch": "上半年·第一批", "num": 2, "stem": "下列哪项能防止数据被随意篡改？", "options": ["多方维护", "哈希验证", "智能合约", "开放共识"], "answer": 1, "exp": "哈希摘要可用于完整性校验；数据变化会导致摘要变化，从而发现篡改。"}, {"year": 2026, "batch": "上半年·第一批", "num": 3, "stem": "采用哪类合同，买方的成本风险最低；采用哪类合同，买方的成本风险最大？", "options": ["成本补偿合同；工料合同", "工料合同；成本补偿合同", "固定总价合同；成本补偿合同"], "answer": 2, "exp": "固定总价把超支风险主要转移给卖方；成本补偿合同由买方承担实际允许成本，买方成本风险最高。"}, {"year": 2026, "batch": "上半年·第一批", "num": 4, "stem": "下列哪项能用于对计划绩效和实际绩效进行对比？", "options": ["因果图", "散点图", "偏差分析", "流程图"], "answer": 2, "exp": "偏差分析用于比较实际结果与基准或计划并分析偏差。"}, {"year": 2026, "batch": "上半年·第一批", "num": 5, "stem": "风险管理计划的内容不包括：", "options": ["干系人风险偏好", "已识别的项目风险清单", "风险责任人职责", "风险概率和影响定义"], "answer": 1, "exp": "已识别风险清单记录在风险登记册；风险偏好、角色职责、概率和影响定义属于风险管理计划。"}, {"year": 2026, "batch": "上半年·第一批", "num": 6, "stem": "确认范围的一般步骤不包括：", "options": ["识别范围确认需要哪些投入", "确定进行范围确认的时间", "确定可交付成果的正确性", "确定验收标准和要素"], "answer": 2, "exp": "可交付成果的正确性由控制质量核实；确认范围侧重干系人的正式验收。"}, {"year": 2026, "batch": "上半年·第一批", "num": 7, "stem": "监督干系人参与的主要工作是：", "options": ["使用适当技术与干系人沟通并形成沟通记录", "基于干系人参与状态分析偏差并采取纠正措施", "识别新增项目干系人并更新干系人登记册"], "answer": 1, "exp": "监督干系人参与用于监测整体干系人关系并通过调整策略和计划维持或提升参与效果。"}];
+const CASES = [{"year": 2024, "batch": "上半年", "title": "关键路径与资源分配", "content": "：关键路径与资源分配\n\n### 题目背景\n\n某项目包含A、B、C、D、E、F、G、H共8个活动，各活动的历时、活动逻辑关系如表所示。\n\n### 【问题1】（4分）\n\n请写出项目关键路径，并计算总工期。\n\n### 【问题2】（6分）\n\n假设对项目计划进行修改，新计划要在活动D与G之间增加一个活动N，即活动G的紧前活动是N，活动N的紧前活动是D，活动N的持续时间为3周，请计算出新计划的关键路径，并计算新计划的工期。\n\n### 【问题3】（15分）\n\n假设安排两个团队共同完成项目，每个团队能够独立完成任意活动，一项活动只能由一个团队完成，每个团队同一时间只能执行同一项活动，并且活动开始后，团队必须持续到活动结束，才能执行其他活动，请问项目是否能按照新的计划时间按时完工，请继续完成下表的填写。\n\n#### 参考答案\n\n查看详细解析：www.cnitpm.com/st/6310712987.html\n\n---"}, {"year": 2024, "batch": "上半年", "title": "质量管理与沟通管理", "content": "：质量管理与沟通管理\n\n### 题目背景\n\n某金融机构信息化建设项目共100多个，质量管理部门仅有5名质量工程师。为提升交付质量，质量管理部决定引入外部力量协助开展质量管理工作，组建多层级质量管理体系，并委任部门具有丰富质量管理经验的张工负责此项工作。\n\n考虑到组织信息化项目的体量，张工通过招标方式引入了第三方QA团队共计20人，负责项目级QA工作，并根据项目重要程度，为每个项目配备QA人员负责项目的质量。质量管理部5名质量工程师则担任组织级QA，对项目级QA进行监督检查，期望以此来保证项目级QA工作的客观性和有效性。\n\n张工建立了标准的质量检查单，要求各项目QA根据标准的检查单制定项目级的质量保证工作计划及检查单，并按照计划和检查单执行质量管理工作，同时要求组织级QA对项目级QA进行检查。\n\n新的质量制度执行3个月后，项目经理纷纷向张工反馈：项目具有各方面特殊性，项目质量检查单并不完全适用，有些检查项在项目工作中并不涉及，而上级审计机构及客户要求的部分特定交付成果却不在检查单中，难以起到质量审计作用。同时，组织管理层要求质量管理部出具工作阶段报告，张工发现当前并没有明确的度量指标能够对各项目团队质量情况进行评价，对各项目级QA的工作也无法客观评价。\n\n组织级QA向张工反馈：项目级QA工作不积极，不主动向组织级QA提交工作报告，由于项目数量较多，难以检查到项目级QA的每个工作细节，组织级QA只能根据经验随机挑选一部分认为重要的环节进行检查，检查结果并不客观。\n\n### 【问题1】（12分）\n\n结合案例，请从质量管理和沟通管理角度，指出存在的问题。\n\n#### 参考答案\n\n**质量管理方面：**\n1. 质量检查单过于标准化，未考虑各项目的特殊性，缺乏裁剪机制\n2. 缺少上级审计机构和客户要求的特定交付成果检查项\n3. 没有建立明确的度量指标来评价各项目团队质量情况\n4. 组织级QA对项目级QA的检查不系统，仅根据经验随机检查，缺乏系统的质量审计计划\n5. 没有建立质量绩效评价体系\n\n**沟通管理方面：**\n1. 项目级QA与组织级QA之间缺乏有效的沟通机制\n2. 项目级QA不主动提交工作报告，缺乏明确的沟通计划和报告制度\n3. 缺乏沟通管理计划，未明确沟通频率、方式和内容\n\n### 【问题2】（4分）\n\n项目质量管理包括（1）、（2）、（3）三个主要过程。依据质量数据采集、数据分析和数据表现出具质量报告属于（4）过程的工作。\n\n#### 参考答案\n\n（1）规划质量管理  \n（2）管理质量  \n（3）控制质量  \n（4）管理质量\n\n### 【问题3】（3分）\n\n结合案例，请填写合适的沟通方法：\n\n（1）质量管理部向高级管理层电子邮件汇报质量工作情况属于（）  \n（2）组织级QA从项目管理平台获取项目质量管理工作信息属于（）  \n（3）项目级QA与组织级QA之间的沟通方法适合采用（）\n\n#### 参考答案\n\n（1）推式沟通  \n（2）拉式沟通  \n（3）交互式沟通\n\n### 【问题4】（6分）\n\n为了改善当前沟通问题，张工制定了项目级QA和组织级QA的沟通计划，计划中明确了汇报步骤、上报方式（电子邮件或会议）、上报频率。请帮张工补充沟通管理计划中缺少的内容。\n\n#### 参考答案\n\n沟通管理计划还应包括：\n1. 沟通的目的和目标\n2. 沟通的对象（发送人和接收人）\n3. 沟通的内容和信息\n4. 沟通的时间框架\n5. 沟通的负责人\n6. 信息传递的升级程序\n7. 沟通约束（如保密要求）\n8. 沟通效果的衡量标准\n9. 术语表\n\n---"}, {"year": 2024, "batch": "上半年", "title": "采购管理与变更管理", "content": "：采购管理与变更管理\n\n### 题目背景\n\n某市生态环境部门为提升环境综合治理能力，持续改善空气质量，决定建设智慧环境综合治理信息化平台。该平台包含二十个子系统，包括各方面数据监测采集系统、数据传输平台、数据综合分析平台、环境执法平台和决策支持系统等。A公司作为总集成单位中标了该项目，委任拥有多年环保信息化工作经验的张经理担任项目经理，负责项目的统筹管理工作。\n\n智慧环境综合治理平台中的油烟监测子系统包含监测设备和管理软件，实现辖区内餐饮企业的油烟排放数据监测和管理。生态环境部门向张经理推荐了与该部门有过合作经历的S公司作为油烟监测设备提供商，张经理调研了S公司的相关案例后，与S公司签订了设备采购合同。\n\n综合治理平台建设基本完成后投入试运行，环境执法部门提出油烟监测系统中数据误报，监测数据的精确度也未能达到执法管理要求，要求A公司予以解决。同时，根据上级环境监测机构要求，要求张经理提高系统中油烟监测的频率，并增加基于监测数据的分析和报警功能。\n\n张经理考虑后认为工作量不大，便联系S公司修改设备监测频率，同时通知本公司软件研发团队开发新功能。不久，S公司回复其提供的监测设备不支持批量修改监测频率，只能逐个更换控制单元，工作量大且更换成本高，A公司和S公司发生了纠纷，均不愿承担变更引发的成本。同时，张经理发现软件研发团队对于新功能研发的工作量也远超预期，而且由于增加了新功能还引发了新的缺陷，项目面临成本超支的风险。\n\n### 【问题1】（10分）\n\n结合案例，请指出张经理在采购管理和变更管理方面存在的不足。\n\n#### 参考答案\n\n**采购管理方面：**\n1. 未经过规范的采购流程，直接接受了生态环境部门推荐的S公司，未进行充分的供应商选择和评估\n2. 采购合同中未明确设备的技术参数要求（如精确度、监测频率可调性等）\n3. 合同中缺少关于设备变更和升级的条款\n4. 未对S公司的设备进行充分的技术验证和测试\n5. 合同中未明确违约责任和纠纷解决机制\n\n**变更管理方面：**\n1. 张经理未对变更请求进行充分的影响分析就直接实施\n2. 未走正式的变更控制流程（提出变更→评估影响→CCB审批→实施变更）\n3. 未评估变更对成本、进度、范围的影响\n4. 未更新项目管理计划\n5. 缺乏变更管理的记录和跟踪\n\n### 【问题2】（6分）\n\n请写出执行变更管理的工作程序。\n\n#### 参考答案\n\n1. 提出与接受变更请求\n2. 对变更的初审（变更初审是变更方案论证的第一步）\n3. 变更方案论证（对变更请求进行影响分析和评估）\n4. 项目管理委员会（CCB）审查批准\n5. 实施变更\n6. 监控变更实施效果\n7. 变更实施后的评估和验收\n\n### 【问题3】（4分）\n\n请写出成本控制的目标。\n\n#### 参考答案\n\n1. 对造成成本基准变更的因素施加影响\n2. 确保所有变更请求得到及时处理\n3. 当变更发生时，管理实际的变更\n4. 确保成本支出不超过批准的资金限额\n5. 监督成本绩效，找出并分析与成本基准间的偏差\n6. 对照资金支出，监督工作绩效\n7. 防止将未经批准的变更纳入所报告的成本或资源使用中\n8. 向有关干系人报告所有经批准的变更及其相关成本\n\n### 【问题4】（5分）\n\n结合案例，判断下列说法的正误：\n\n（1）识别潜在卖方属于实施采购过程的活动 → **×**\n\n**解析**: 识别潜在卖方属于\"规划采购管理\"过程的活动。\n\n（2）索赔管理属于控制采购过程的工具和技术 → **√**\n\n（3）规划采购管理活动的最后成果是签订的合同 → **×**\n\n**解析**: 规划采购管理的输出是采购管理计划、采购策略、招标文件等，签订合同是实施采购的结果。\n\n（4）在控制采购过程中，合同管理的一个重要方面就是管理各个供应商之间的沟通 → **×**\n\n**解析**: 应该是管理买方与卖方之间的合同关系，而非供应商之间的沟通。\n\n（5）控制采购的质量，包括采购审计的独立性和可信度，是采购系统可靠性的关键决定因素 → **√**"}, {"year": 2025, "batch": "上半年", "title": "采购管理与风险管理", "content": "（25分）：采购管理与风险管理\n\n### 题目背景\n\nA公司中标某大型医疗集团的智慧管理信息化建设项目，小张作为项目经理负责该项目建设工作。在项目启动后的某次项目例会上，医疗集团高层领导希望A公司可以运用大模型、AI等新技术在1个月内实现运营数据的分析。\n\n小张认为该部分功能相比5000万的总合同额而言占比不大，又考虑在一个月内可以完成上线，且该领导对项目验收有话语权，小张认为应满足该高层领导需求。但是鉴于公司目前缺乏大数据领域的技术开发人员，小张建议公司外包，并推荐最近比较火的AI厂商B公司。\n\n签订合同后，B公司采取驻场方式工作，两周后出现了如下问题：\n\n1. B公司产品稳定性差，总是出现数据丢失或获取重复等问题，出现问题只能依赖驻场开发工程师，工作效率低下；\n2. B公司未做过医疗领域项目实施，行业知识薄弱，对客户提出的需求不能深入理解，未能在预定时间内梳理出需求跟踪矩阵；\n3. B公司近期融资受阻，员工工资延迟发放，驻场的员工纪律性差，现场项目经理无法正常推进该项目的实施且计划离职，上线延迟风险极高。\n\n为维持好跟医院的关系，小张在项目周例会中并未汇报以上问题，采取了会后责令B公司针对问题分别采取如下整改措施：\n\n- 措施1：对B公司产品返回B公司重新执行测试，当前已发现问题测试通过后再重新提交到客户现场；\n- 措施2：由A公司医疗领域的行业专家重新与用户一起核实需求描述，并完成需求跟踪矩阵；\n- 措施3：签订补充协议，针对当前存在的问题给出赔偿方案。\n\n### 【问题1】（10分）\n\n结合案例当前的状态，请从范围管理与风险管理角度，帮助小张给出相应的改进措施。\n\n#### 参考答案\n\n**范围管理角度：**\n1. 医疗集团领导提出的新功能需求属于范围变更，应走正式的变更控制流程\n2. 应提交变更请求，经CCB审批后再实施\n3. 应对新增功能进行详细的需求分析和范围定义\n4. 更新范围基准和项目管理计划\n\n**风险管理角度：**\n1. 应对B公司进行充分的供应商评估和尽职调查\n2. 应识别B公司融资困难等风险并制定应对计划\n3. 应制定备选供应商方案（风险应对预案）\n4. 应及时向上级汇报风险，不应隐瞒问题\n5. 应建立风险监控机制，定期评估供应商风险\n\n### 【问题2】（6分）\n\n结合案例，请从风险管理角度，请写出小张责令B公司采取的3个整改措施分别属于哪种风险应对措施？\n\n#### 参考答案\n\n- 措施1（重新测试）：**减轻**（降低风险发生的概率和影响）\n- 措施2（A公司专家介入）：**减轻**（通过引入自身资源降低需求不明确的风险）\n- 措施3（签订补充协议赔偿）：**转移**（通过合同将部分风险转移给B公司）\n\n### 【问题3】（5分）\n\n请写出需求跟踪矩阵的作用。\n\n#### 参考答案\n\n需求跟踪矩阵的作用：\n1. 把每个需求与业务目标或项目目标联系起来，有助于确保每个需求都具有商业价值\n2. 提供了在整个项目生命周期中跟踪需求的方法，有助于确保需求文件中被批准的每个需求在项目结束时都能交付\n3. 为管理产品范围变更提供框架\n4. 帮助确认需求是否被满足\n\n### 【问题4】（4分）\n\n如果A公司和B公司就项目交付事项无法达成一致，该事项就成为一个争议事项。在解决合同争议的方法中，其优先顺序为（1）、（2）、（3）、（4）。\n\n#### 参考答案\n\n（1）协商  \n（2）调解  \n（3）仲裁  \n（4）诉讼\n\n---"}, {"year": 2025, "batch": "上半年", "title": "指派问题与关键路径", "content": "（25分）：指派问题与关键路径\n\n### 题目背景\n\n信息系统项目包含6个活动（A-F），各活动单日费用需0.5万元，这6个活动由6个小组完成，每个小组只能承担一个活动。由于活动性质及每个小组的技术水平不同，他们完成各项活动所需的总费用及时间也不同。\n\n活动依赖关系：A→B, A→C, A→D, B,C→E, D,E→F\n\n### 【问题1】（4分）\n\n请画出项目的单代号网络图。\n\n### 【问题2】（14分）\n\n请使用运筹学中的指派问题方法，确定总费用最小的小组指派方案，并计算最小总费用。\n\n### 【问题3】（7分）\n\n根据最小总费用指派方案，计算各活动完成时间，给出关键路径，并计算项目总完成时间。\n\n---"}, {"year": 2025, "batch": "上半年", "title": "质量管理、沟通管理与资源管理", "content": "（25分）：质量管理、沟通管理与资源管理\n\n### 题目背景\n\n公司A承接了一个大型信息系统研发项目，项目涉及公司内部研发、测试、运维、市场等多个部门的协同。项目团队采用敏捷开发模式进行软件研发，项目经理小李负责该项目的全面管理。\n\n在项目初期迭代测试过程中，发现部分功能模块的实际运行效果与设计预期偏差显著。经调查发现：\n- 部分开发人员对新技术框架理解不足，编码未遵循公司定制的详细编码规范\n- 代码审查流程没有明确的量化标准，审查人员仅凭经验简单浏览代码\n- 客户需求变更直接与部分项目成员口头沟通，导致信息传递偏差与遗漏\n- 跨部门协作流程不完善，研发部门完成的功能模块更新未能及时通知测试部门\n- 核心技术人员身兼数职，关键技术节点上人力投入不足\n\n### 【问题1】（10分）\n\n针对质量管理中出现的问题，详细阐述项目经理小李应采取的改进措施。\n\n#### 参考答案\n\n1. 对开发人员进行新技术框架培训，确保团队掌握所需技术\n2. 严格执行公司编码规范，将编码规范纳入质量检查标准\n3. 建立明确的代码审查量化标准和流程，如代码覆盖率、缺陷密度等指标\n4. 保证代码审查时间不被其他任务压缩，设置审查优先级\n5. 引入自动化代码审查工具辅助人工审查\n6. 建立质量度量指标体系，定期收集和分析质量数据\n7. 在敏捷迭代中加入质量回顾环节\n\n### 【问题2】（6分）\n\n（1）请帮小李确认需要沟通的对象有哪些？  \n（2）针对不同沟通对象，补充完成相应的沟通措施。\n\n#### 参考答案\n\n沟通对象：客户、研发部门、测试部门、运维部门、市场部门、高层管理者\n\n| 沟通对象 | 沟通方式 | 沟通频率 |\n|---------|---------|---------|\n| 客户 | 正式会议/邮件 | 每周/每次需求变更时 |\n| 研发部门 | 每日站会/即时通讯 | 每日 |\n| 测试部门 | 迭代评审会/邮件通知 | 每次迭代/功能更新时 |\n| 运维部门 | 部署协调会 | 每次发布前 |\n| 高层管理者 | 项目状态报告 | 每周/每月 |\n\n### 【问题3】（3分）\n\n项目所需资源可能来自项目执行组织的内部或外部。内部资源由（1）或（2）负责分配，外部资源则通过（3）过程获得。\n\n#### 参考答案\n\n（1）职能经理  \n（2）资源经理  \n（3）采购\n\n### 【问题4】（6分）\n\n判断正误：\n\n（1）质量保证主要关注产品是否符合质量标准，而质量控制主要关注过程是否稳定。→ **×**\n\n**解析**: 反了。质量保证（管理质量）关注过程，质量控制关注产品。\n\n（2）资源日历规定了项目期间确定的团队和实物资源何时可用、可用多久。→ **√**\n\n（3）进度压缩技术是在同时考虑资源可用性和项目时间的情况下，对活动和活动所需资源进行的进度规划。→ **×**\n\n**解析**: 这是资源优化的描述，不是进度压缩技术。\n\n（4）使用人工检查代码的方法来检查代码的逻辑问题，也属于黑盒测试的范畴。→ **×**\n\n**解析**: 人工检查代码属于白盒测试/静态测试。\n\n（5）在项目管理中，沟通计划是确保项目团队与客户之间信息传递的关键。→ **×**\n\n**解析**: 沟通计划不仅针对客户，还包括所有干系人之间的信息传递。\n\n（6）在项目管理中，与客户的沟通应主要通过正式的渠道进行，非正式沟通可能会导致信息传递不准确。→ **√**"}, {"year": 2026, "batch": "上半年·第二批", "title": "案例1", "content": "案例一：\n（考生回忆版）某商业银行计划搭建企业级大数据平台，实现与现有核心业务系统、信贷管理系统、渠道服务系统、反欺诈系统的集成，核心目标是打破信息孤岛，实现客户数据统一治理、支撑业务数据实时同步，优化信贷风险动态管控及业务决策分析。项目由该行信息技术部牵头，联合业务部门组建项目组。张工被任命为项目经理，项目工期12个月，预算800万元。\n项目启动后，张工立刻组织技术架构师、业务分析师、测试工程师等项目组核心成员，编制了项目管理计划，估算了项目成本，明确了各阶段交付物、里程碑节点，经项目组内部确认后便开始执行。项目实施第3个月，核心业务系统厂商提出，现有系统接口版本过低，无法直接与大数据平台对接，需升级接口版本，预计工期增加1个月、费用增加50万元。张工收到变更申请后，因未定义此类变更，所以张工直接批准了变更，并口头通知了项目组部分成员。项目实施第4个月，发现项目团队缺少算法工程师，紧急从技术部门调配人员。项目实施第5个月，项目经理发现由于前期将主要沟通精力投入业务部门的数据需求调研，却未将银保监会的数据治理新规要求纳入规划，系统缺少监管要求的实时数据追溯功能，立刻对技术方案进行调整。\n项目实施过程中，张工要求项目组成员每月汇报进度完成情况。当与计划目标出现偏差时，也只是对当期任务项进行了调整，并通过加派人手赶工方式或增加实物资源的方式进行处理。因前期需求调研不充分，大数据平台与信贷管理系统集成的部分数据字段不匹配，出现数据同步延迟、缺失问题，影响了信贷审批效率，业务部门多次提出投诉。项目第8个月，行领导检查项目进展时，发现项目进度滞后2个月，预算超支120万元，且部分集成功能未满足需求，要求张工立即整改。\n项目完成后，发现实际发生的成本超出当初规划时估算的成本一倍多，客户反馈系统太慢。\n【问题1】（6分）\n结合案例，指出项目在项目整合管理过程中存在的问题。\n【问题2】（10分）\n结合案例，分析项目在以下绩效域中存在的问题与不足。\n【问题3】（5分）\n（1）简述项目整合管理中“项目管理计划”的核心作用。\n（2）写出制订项目管理计划需要的人际关系与团队技能\n【问题4】（4分）\n①在团队管理与绩效指标设计中，当员工感知到绩效行为被重点追踪与反馈时，会自发提升工作积极性与执行效率，这种现象被称为（1）效应。对决策没有帮助的度量指标一般属于（2）指标。\n②不确定性是一种不可知或不可预测的状态，不确定性包含风险、（3）和（4）。\n\n## 参考答案\n\n【问题1】（6分）\n①制定项目管理计划过程不规范，未充分征求关键干系人意见，未纳入监管要求与外部系统接口约束。\n②未建立正式的整体变更控制流程，变更未书面记录、未评估综合影响。\n③项目经理擅自批准变更，未提交CCB或发起人审批，违反变更管控要求。\n④变更仅口头通知部分成员，未更新项目管理计划与项目文件，未做到整合管理。\n⑤监控项目工作不到位，仅简单调整当期任务，未开展偏差分析与根本原因分析。\n⑥未有效执行管理项目知识，未及时记录经验教训，未进行资源与风险的整合统筹。\n⑦结束项目或阶段未做全面验收与绩效总结，未归档知识、未评估最终成果。\n【问题2】（10分）\n【问题3】（5分）\n（1）项目管理计划的核心作用\n生成一份综合文件，确定项目执行、监控和收尾的基础与执行方式，整合所有子计划与基准，作为项目执行与考核的依据。\n（2）制订项目管理计划需要的人际关系与团队技能\n冲突管理、引导、会议管理\n【问题4】（4分）\n①（1）霍桑（2）虚荣\n②（3）模糊性（4）复杂性\n\n---"}, {"year": 2026, "batch": "上半年·第二批", "title": "案例2", "content": "案例二：\nA公司承接了某城市应急管理局的智慧应急指挥平台建设项目，计划工期20个月。项目旨在构建基于多模态大语言模型的城市级应急指挥系统，实现自然灾害、公共安全事件、公共卫生事件的AI智能预警、智能研判和智能调度。在项目进行过程中，项目团队采取了如下策略。\n策略1：项目经理制定了项目管理计划，包括进度管理计划，成本管理计划，质量管理计划，风险管理计划等。\n策略2：项目团队实时跟踪AI技术趋势，关注公众对AI应急的认知变化，跟踪掌握中央及地方相关政策动向。\n策略3：项目经理与项目团队一起分析自然灾害、公共安全事件、公共卫生事件对项目的影响及相互依赖关系。\n策略4：面对数据获取困难问题，项目团队设计了轻量化数据接口原型验证技术方案，同时与大数据局进行谈判争取数据开放。\n策略5：项目初期，项目团队与高校合作开发数字孪生仿真平台，模拟数种极端灾害情景，通过蒙特卡洛量化应急系统失效导致的后果。\n策略6：在数据工程平台建设阶段，因发现历史数据投毒，增加了数据清洗和数据溯源功能，但也导致该阶段的工期延期。\n策略7：在多模态AI模型训练阶段，为追赶进度，技术团队采用“简化版模型”临时方案。\n策略8：项目执行过程中，项目经理实时监控SPI/CPI指标，并根据SPI/CPI指标，对项目进行调整，确保项目能顺利交付。\n策略9：项目经理定期盘点已用储备资金并测算剩余需求，建立审批机制确保储备使用与目标一致。\n截至第12个月末，项目的执行情况如下：\n注：各活动串行执行（即前一个活动完成后，后一个活动才开始执行），各活动的计划成本对应该活动的计划工期按进度比例分配。\n【问题1】（9分）\n结合案例，请补充完成以下表格。\n【问题2】（9分）\n请计算第12个月末项目的成本偏差和进度偏差（或成本绩效指数和进度绩效指数，结果保留2位小数），并判断项目绩效情况。\n【问题3】（7分）\n项目试运行期间，为了应对网络攻击等风险，项目经理依据项目风险管理过程，执行（1）过程，将风险相关信息记录到（2）；再执行（3）过程，评估数据泄露概率和损失影响程度，将所有已识别的优先级列表和结论记录在（4）中；基于分析结果，执行（5）过程，把“确定启用管理储备进行系统重建”策略补充更新至（6）中；全程执行（7）过程，监控残余风险和新出现的风险；事件结束后，更新相关的项目文件。\n\n## 参考答案\n\n【问题1】（9分）\n【问题2】（9分）\n总计划工期：2+3+4+8+2+1=20个月，第12月末：已完成A(2)+B(3)+C(4)=9个月；进入D（计划8个月，计划执行3个月）；\nD：计划3200，计划工期8个月，当前执行3个月→PV=3200×3/8=1200\n此时PV=300+700+2000+1200=4200万元\n计算EV（挣值），D：完成30%→EV=3200×30%=960，此时EV=300+700+2000+960=3960万元\nAC=350+650+2200+1400+200=4800万元\nCV=EV-AC=3960-4800=-840万元（成本超支）\nSV=EV-PV=3960-4200=-240万元（进度滞后）\nCPI=EV/AC=3960/4800=0.83（<1，成本超支）\nSPI=EV/PV=3960/4200=0.94（<1，进度滞后）\n项目成本超支、进度滞后，整体绩效不佳。\n【问题3】（7分）\n（1）识别风险\n（2）风险登记册\n（3）实施定性风险分析\n（4）风险登记册\n（5）规划风险应对\n（6）风险登记册\n（7）监督风险\n\n---"}, {"year": 2026, "batch": "上半年·第二批", "title": "案例3", "content": "案例三：\nA公司为能快速进入人工智能产业，响应国家“超大规模智算集群、算电协同”的政策号召，与西部某省政府合作准备建立多个数据中心。一期先利用废弃工业厂房，快速改造出一个采用先进液冷技术、拥有500PFLOPS的混合智能算力的数据中心，为目标客户提供AI大模型训练、科研计算等业务的算力服务。项目总投资约2亿元，计划建设周期8个月，需赶在年底前投产。省政府要求当地电力公司（负责电力接入审批、电力资源控制和监管）和环保部门（负责能耗指标审批）等相关部门指派专人参与，全力支持该项目。小张被任命为该项目的项目经理，项目组核心成员由公司总部派遣。\n小张制定了项目管理计划，包括采购管理计划和沟通管理计划。项目跨地域、跨专业运作，涉及人员过多。公司负责数据中心业务销售的业务团队反映：项目组与省政府沟通过于侧重工程进度，缺少对算力与目标客户业务适配性指导。\n项目涉及的大量设备采购、工程实施与本地运维团队需依赖外部供应商与本地合作方。高性能AI服务器和基础大语言模型是本项目中投资占比过半的采购核心内容，且头部供应商交货期普遍需要4到6个月。为满足工期和财务部预算要求，项目组选定供应商后签订了固定总价合同。\n【问题1】（9分）\n（1）按照付款类型划分，除了常用的固定总价合同外，总价合同还有哪几种形式？\n（2）结合案例，请分析项目采用的“固定总价合同”可能存在的风险。\n【问题2】（7分）\n（1）请写出凸显模型的三个核心维度。\n（2） 结合案例，请给出在项目建设阶段电力公司、负责销售的业务团队在凸显模型下的三维特征，并说明原因。\n【问题3】（6分）\n①干系人参与矩阵中的干系人参与水平分为不了解型、（1）、（2）、（3）、（4）。\n②案例中，针对“省政府”这一干系人的期望参与水平为（5），针对“目标客户”这一干系人的期望参与水平为（6）。\n【问题4】（3分）\n结合案例，判断对错。\n(1) 沟通模型的关键要素有四个：编码、媒介、噪声、解码。\n(2)与外部供应商沟通可以采取远程沟通工具，方便快捷\n(3)为了解除目标客户的顾虑可以多用推式沟通方法进行知识普及。\n\n## 参考答案\n\n【问题1】（9分）\n（1） 总价加激励费用合同、总价加经济价格调整合同、订购单。\n（2）\n① 项目需求、范围未充分明确，固定总价下供应商可能降低质量、减少服务。\n② 核心设备（AI服务器、大模型）交付周期长（4-6个月），固定总价无法应对工期延误风险。\n③ 跨地域、跨部门、外部依赖多，需求可能变更，固定总价变更成本高、易引发纠纷。\n④ 工期紧张（8个月必须投产），供应商为控成本可能压缩实施环节，带来工程与运维风险。\n⑤ 采购占比高、金额大，固定总价不利于成本优化，难以享受市场价格下降收益。\n⑥ 供应商可能因利润不足降低履约水平，影响数据中心稳定性与算力服务质量。\n【问题2】（7分）\n（1）权力（职权/影响力）、紧迫性（需要立即关注的程度）、合法性（参与的适当性/邻近性）\n（2）\n电力公司\n权力：高（负责电力接入审批、资源控制与监管，有审批权）\n紧迫性：高（项目工期紧，需尽快通电投产）\n合法性：高（政府指派、法定监管部门）\n原因：属于关键监管与资源提供方，直接决定项目能否推进。\n销售业务团队\n权力：低（负责业务落地与客户对接，但无审批权）\n紧迫性：低（影响后期运营，但不直接阻碍工程建设）\n合法性：高（公司内部团队，负责业务适配）\n原因：影响算力与客户业务匹配，关系项目最终价值交付。\n【问题3】（6分）\n①（1）抵制型（2）中立型（3）支持型（4）领导型\n②（5）领导型（6）支持型\n【问题4】（3分）\n(1) 错误\n沟通模型关键要素包括：发送者、编码、媒介、解码、接收者、噪声、反馈，并非只有四个。\n(2) 正确\n项目跨地域、外部供应商多，远程沟通工具符合项目实际，方便快捷且符合沟通管理要求。\n(3) 错误\n解除客户顾虑、知识普及应使用拉式沟通（如知识库、资料、 FAQ）；推式沟通侧重单向推送，不适合消除顾虑与互动答疑。"}, {"year": 2021, "batch": "上半年", "title": "风险管理与整合管理", "content": "（25分）：风险管理与整合管理\n\n阅读下列说明，回答问题1至问题4，将解答填入答题纸的对应栏内。\n\n### 【说明】\n\n2020年某公司承接某地方法院的智慧法院信息系统项目，实现法院庭审流程信息化，项目要求引入智能语音技术，将庭审现场人员的语音实时转换成文字，既可在屏幕上输出显示，又可实时编辑，提高庭审记录的效率。\n\n公司没有智慧法院的相关项目经验，选择刚毕业两年的小王担任项目经理，由于项目时间较紧，小王主要围绕工作分解、人员分工、项目进度和预算，独自制定了项目管理计划，考虑到公司从未有过智能语音识别方面的相关开发经验，小王特意从某高校请来人工智能实验室的李教授，为项目组人员培训智能语音相关理论知识和常用算法，经过培训，对语音识别技术有了初步的了解，但还不具备自我研发能力，因此项目组决定将该功能外包。\n\n项目实施过程中，甲方希望能在软件中增加一简单功能，小王认为增加功能并不复杂，直接让软件开发人员进行了修改，由于项目本身时间周期较短，又受疫情影响，时间更加紧迫，为了不耽误进度，小王要求项目组采取997工作模式，项目中后期，有核心人员提出离职。\n\n项目收尾时，小王发现交付的软件存在部分功能与设计文档不一致。\n\n### 【问题1】（10分）\n\n结合案例，从风险识别的角度，指出该项目存在的问题。\n\n### 【问题2】（6分）\n\n对于语音识别模块，假设项目组根据过去经验得到如下表信息（单位：万元）：请应用决策树分析技术，分别计算自研和外包的期望货币价值，并判断项目组选择外包方式是否正确。\n\n### 【问题3】（5分）\n\n请描述项目整合管理包括哪几个过程？分别属于哪个项目管理过程组？\n\n### 【问题4】（4分）\n\n风险按（1）性可以分为已知风险、可预测风险和不可预测风险，为了预防原材料价格波动，提前储备了一批原材料，结果原材料价格出现了下跌。该风险属于（2）。\n\n### 参考答案\n\n**【问题1】**\n\n该项目存在的风险问题：\n1. 公司没有智慧法院相关项目经验，属于技术风险。\n2. 选择刚毕业两年的小王担任项目经理，经验不足，属于管理风险。\n3. 项目时间紧张，存在进度风险。\n4. 小王独自制定项目管理计划，缺少团队参与和专家评审。\n5. 甲方提出增加功能，小王未走变更流程直接修改，存在范围蔓延风险。\n6. 采取997工作模式导致核心人员离职，属于人力资源风险。\n7. 交付软件与设计文档不一致，属于质量风险。\n8. 疫情影响，属于外部环境风险。\n\n**【问题2】**\n\n根据决策树分析计算EMV（具体数值需根据原题表格数据）。\n\n**【问题3】**\n\n项目整合管理包括6个过程：\n1. 制定项目章程 — 启动过程组\n2. 制定项目管理计划 — 规划过程组\n3. 指导与管理项目工作 — 执行过程组\n4. 监控项目工作 — 监控过程组\n5. 实施整体变更控制 — 监控过程组\n6. 结束项目或阶段 — 收尾过程组\n\n**【问题4】**\n\n（1）可预测  \n（2）投机风险/已知风险\n\n---"}, {"year": 2021, "batch": "上半年", "title": "进度管理与成本管理", "content": "（25分）：进度管理与成本管理\n\n阅读下列说明，回答问题1至问题5，将解答填入答题纸的对应栏内。\n\n### 【说明】\n\n某项目的网络图如下。其中，各活动正常完工时间、正常完工直接成本、最短完工时间、赶工增加直接成本如表所示。另外，项目的间接成本为500元/天。\n\n### 【问题1】（4分）\n\n请确定项目的关键路径。\n\n### 【问题2】（3分）\n\n根据网络图确定项目正常完工的工期是多少天？所需的成本是多少？\n\n### 【问题3】（3分）\n\n讨论下列事件对计划项目进度有何影响：\n（1）活动D拖期2天；\n（2）活动B拖期2天；\n（3）活动F和G在规定进度之前1天完成。\n\n### 【问题4】（7分）\n\n项目想提前一天完工，基于成本最优原则，可以针对哪些活动赶工？赶工后的项目成本是多少？\n\n### 【问题5】（8分）\n\n基于项目整体成本最优原则，请列出需要赶工的活动及其工期。基于以上结果，确定赶工后的项目工期及所需成本。\n\n### 参考答案\n\n（具体答案需根据原题网络图和数据表计算，此处为解题思路）\n\n**解题思路：**\n1. 先画出网络图，找关键路径\n2. 计算正常工期和成本\n3. 分析各活动拖期对总工期的影响（关键路径上的活动拖期直接影响总工期）\n4. 赶工优先选择关键路径上赶工成本最低的活动\n5. 整体最优赶工：比较赶工节省的间接成本和增加的直接成本\n\n---"}, {"year": 2021, "batch": "上半年", "title": "沟通管理与干系人管理", "content": "（25分）：沟通管理与干系人管理\n\n阅读下列说明，回答问题1至问题4，将解答填入答题纸的对应栏内。\n\n### 【说明】\n\n某省交通运输厅信息中心对省内高速公路部分路段的监控系统进行升级改造，该项目是省重点项目，涉及5个系统集成商、1个软件供应商、3个运维服务厂商以及10个路段管理单位。项目工期仅为两个月，沟通管理的好坏决定了项目的成败。\n\n小张作为项目经理，在项目建设全过程中建立了项目领导小组的周例会制度，制定了详细的沟通计划，并根据项目发展阶段，识别了不同阶段的关键干系人，形成了干系人登记册，根据沟通需求不同，设置不同的沟通方式，细化了相应的沟通管理策略，并完善了沟通管理计划。项目执行中周报告采用邮件方式发布，出现的问题采用短信的方式定制发送，使项目如期完工并得到省交通运输厅的好评。\n\n### 【问题1】（8分）\n\n（1）结合案例，请计算该项目的沟通渠道总数。\n\n（2）请指出项目经理的活动对应的管理过程。\n\n### 【问题2】（6分）\n\n结合案例中的干系人，请分别写出干系人影响/作用方格对应的项目阶段。\n\n### 【问题3】（6分）\n\n在试运行阶段，项目经理分析的干系人的参与程度。此时，项目经理是否需要干预？如何干预？\n\n### 【问题4】（5分）\n\n填空选择题（管理沟通、控制沟通、识别干系人等过程的输入输出）。\n\n### 参考答案\n\n**【问题1】**\n\n（1）沟通渠道数：项目涉及5+1+3+10+1（信息中心）+1（项目经理）= 至少21个干系人\n沟通渠道 = n(n-1)/2（具体数值需根据原题确认干系人数量）\n\n（2）管理过程对应：\n- 建立周例会制度 → 规划沟通\n- 制定沟通计划 → 规划沟通\n- 识别关键干系人 → 识别干系人\n- 形成干系人登记册 → 识别干系人\n- 设置沟通方式 → 规划干系人管理\n- 周报告发布 → 管理沟通\n- 问题短信发送 → 管理沟通\n\n**【问题4】**\n\n（1）工作绩效报告 → 管理沟通（A）的输入  \n（2）工作绩效数据 → 控制沟通（B）的输入  \n（3）问题日志 → 管理干系人（D）的输入  \n（4）制定干系人管理计划 → 规划干系人管理（E）过程  \n（5）分析绩效与干系人沟通，提出变更请求 → 控制沟通（B）过程\n\n---\n\n## 数据来源\n\n| 来源 | URL | 说明 |\n|------|-----|------|\n| 信管网 | https://www.cnitpm.com/pm1/93493.html | 2021上半年案例分析汇总 |\n| 信管网 | https://www.cnitpm.com/st/4529025521.html | 试题一详细内容 |\n| 信管网 | https://www.cnitpm.com/st/4529111655.html | 试题二答案 |\n| 信管网 | https://www.cnitpm.com/st/4529210384.html | 试题三答案 |"}];
+const ESSAYS = [{"year": 2024, "batch": "上半年", "title": "论信息系统项目的进度管理", "content": "：论信息系统项目的进度管理\n\n项目进度管理是指在项目实施过程中，对各阶段的进展程度和项目最终完成的期限所进行的管理。它的目的是保证项目能在满足其时间的约束条件的前提下实现项目的总体目标。也就是把项目按时完成，所必须的管理过程。为了保证项目能够按时完成，需要制订详尽的可操作性的项目进度管理计划，才可以统筹安排整个项目工作。\n\n请以\"论信息系统项目的进度管理\"为题进行论述：\n\n1. 概要叙述你参与管理过程的信息系统项目（项目背景、项目规模、发起单位、目的、项目内容、组织结构、项目周期、交付的成果等），并说明你在其中承担的工作。（选择的背景要求本人真实经历，不得抄袭及杜撰）\n\n2. 结合项目管理实际情况并围绕以下要点论述你对信息系统项目进度管理的认识：\n   （1）结合你描述的项目，写出你制定的进度管理计划的主要内容\n   （2）结合你描述的项目，结合各子过程的主要成果，说明你是如何进行进度管理的\n   （3）结合你描述的项目，说明你是如何进行资源优化的\n\n### 写作要点\n\n1. **进度管理计划主要内容**\n   - 项目进度模型开发方法\n   - 进度计划发布和迭代的周期\n   - 准确度和计量单位\n   - 控制临界值\n   - 绩效测量规则\n   - 报告格式和频率\n\n2. **进度管理子过程及主要成果**\n   - **规划进度管理**：进度管理计划\n   - **定义活动**：活动清单、活动属性、里程碑清单\n   - **排列活动顺序**：项目进度网络图\n   - **估算活动持续时间**：持续时间估算、估算依据\n   - **制定进度计划**：进度基准、项目进度计划、进度数据\n   - **控制进度**：工作绩效信息、进度预测、变更请求\n\n3. **资源优化方法**\n   - **资源平衡**：对已有进度计划中的活动进行调整，以消除资源过度分配或资源冲突。可能导致关键路径改变\n   - **资源平滑**：在不改变关键路径的前提下，调整活动使资源需求不超过预定限制。只能在自由浮动时间和总浮动时间内延迟活动\n   - 结合项目实际说明遇到的资源冲突及解决方案\n\n### 范文框架\n\n1. 项目介绍（400字）：中大型信息系统项目\n2. 进度管理计划论述（600字）：计划主要内容\n3. 各子过程实践（800字）：6个子过程的具体实践和成果\n4. 资源优化实践（400字）：资源平衡/平滑的具体应用\n5. 经验教训（300字）\n\n---\n\n## 数据来源\n\n| 来源 | URL | 说明 |\n|------|-----|------|\n| 信管网 | https://www.cnitpm.com | 2024上半年论文真题 |"}, {"year": 2025, "batch": "上半年", "title": "论信息系统项目的不确定性绩效域", "content": "：论信息系统项目的不确定性绩效域\n\n请以\"论信息系统项目的不确定性绩效域\"为题进行论述：\n\n1. 请指出有效执行不确定性绩效域可以帮助实现哪些预期目标？\n\n2. 从产品或可交付物角度看，不确定性绩效域与其他7个绩效域都相互作用：请根据你所描述的项目，描述不确定性绩效域与其他绩效域的相关关系。\n\n3. 请根据你所描述的项目，写出项目面临的不确定性及应对方法。\n\n### 写作要点\n\n1. **不确定性绩效域的预期目标**\n   - 对环境因素有充分的了解和认识\n   - 以积极主动和探索的方式应对不确定性\n   - 项目中的不确定性得到有效识别和管理\n   - 能够有效应对项目中的威胁和机会\n   - 按计划按时交付项目成果，不受不确定性显著影响\n   - 充分利用机会改善项目绩效和成果\n\n2. **不确定性绩效域与其他7个绩效域的关系**\n   - **干系人绩效域**: 干系人的态度和期望变化带来不确定性\n   - **团队绩效域**: 团队能力和经验不足增加技术不确定性\n   - **开发方法和生命周期绩效域**: 不同开发方法应对不确定性的能力不同\n   - **规划绩效域**: 不确定性影响规划的精确度，需要滚动式规划\n   - **项目工作绩效域**: 不确定性可能导致返工和工作调整\n   - **交付绩效域**: 不确定性影响交付物的质量和时间\n   - **度量绩效域**: 需要通过度量来监控不确定性的变化\n\n3. **不确定性的类型及应对方法**\n   - **一般性不确定性**: 收集信息、多种结果准备\n   - **模糊性**: 概念探索、原型验证、实验\n   - **复杂性**: 迭代开发、系统思考、解耦\n   - **易变性**: 储备分析、备选方案\n   - **风险**: 风险识别→定性分析→定量分析→风险应对→风险监控\n   - 具体应对方法：集合设计、渐进明细、构建增量、坚韧性设计、储备分析等\n\n---"}, {"year": 2025, "batch": "上半年", "title": "论信息系统项目的质量管理和提升", "content": "：论信息系统项目的质量管理和提升\n\n请以\"论信息系统项目的质量管理和提升\"为题进行论述：\n\n1. 概要叙述你参与管理过程的信息系统项目（项目背景、项目规模、发起单位、目的、项目内容、组织结构、项目周期、交付的成果等），并说明你在其中承担的工作。\n\n2. 结合项目管理实际情况，围绕以下要点论述你对信息系统项目质量管理和提升的认识：\n   （1）项目质量管理的三个主要过程及各过程的主要内容\n   （2）结合你描述的项目，说明你是如何进行质量管理的\n   （3）结合你描述的项目，说明你在质量提升方面采取了哪些措施\n\n### 写作要点\n\n1. **质量管理三个过程**\n   - **规划质量管理**: 识别项目及其可交付成果的质量要求和/或标准，并书面描述项目将如何证明符合质量要求和/或标准\n   - **管理质量**: 把组织的质量政策用于项目，并将质量管理计划转化为可执行的质量活动\n   - **控制质量**: 监督和记录质量管理活动执行结果，以便评估绩效，并确保项目输出完整、正确且满足客户期望\n\n2. **质量提升措施**\n   - PDCA循环\n   - 六西格玛\n   - 质量审计\n   - 过程分析和改进\n   - 经验教训总结"}, {"year": 2021, "batch": "上半年", "title": "论信息系统项目的范围管理", "content": "一：论信息系统项目的范围管理\n\n项目范围管理必须清晰地定义项目范围，其主要工作是要确定哪些工作是项目应该做的，哪些不应该包括在项目中。\n\n请以\"论信息系统项目的范围管理\"为题进行论述：\n\n1、概要叙述你参与管理过的一个信息系统项目(项目的背景、项目规模、发起单位、目的、项目内容、组织结构、项目周期、交付的成果等)，并说明你在其中承担的工作(项目背景要求本人真实经历，不得抄袭及杜撰)。\n\n2、请结合你所叙述的信息系统项目，围绕以下要点论述你对信息系统项目范围管理的认识，并总结你的心得体会：\n（1）项目范围管理的过程；\n（2）根据你所描述的项目范围，写出核心范围对应的需求跟踪矩阵。\n\n3、请结合你所叙述的项目范围和需求跟踪矩阵，给出项目的WBS。（要求与描述项目保持一致，符合WBS原则，至少分解至5层）\n\n### 写作思路\n\n**核心知识点：**\n1. 范围管理6个过程：规划范围管理→收集需求→定义范围→创建WBS→确认范围→控制范围\n2. 需求跟踪矩阵：将需求与来源、WBS元素、测试用例等进行关联追踪\n3. WBS分解原则：面向可交付成果、4-6层、工作包不超过80小时、100%原则\n\n---"}, {"year": 2021, "batch": "上半年", "title": "论信息系统项目的合同管理", "content": "二：论信息系统项目的合同管理\n\n项目合同管理是通过对项目合同的全生命周期进行管理，以回避和减轻可识别的项目风险。\n\n请以\"论信息系统项目的合同管理\"为题进行论述：\n\n1、概要叙述你参与管理过的信息系统项目(项目的背景、项目规模、发起单位、目的、项目内容、组织结构、项目周期、交付的成果等)，并说明你在其中承担的工作(项目背景要求本人真实经历，不得抄袭及杜撰)。\n\n2、请结合你所叙述的信息系统项目，围绕以下要点论述你对信息系统项目合同管理的认识，并总结你的心得体会：\n（1）项目合同管理的过程；\n（2）在有监理参与的情况下，结合项目管理实际写出详细的合同索赔流程。\n\n3、请结合你所叙述的信息系统项目，编制一份相对应的项目合同。（列出主要的条款内容）\n\n### 写作思路\n\n**核心知识点：**\n1. 合同管理过程：规划采购管理→实施采购→控制采购→结束采购\n2. 合同索赔流程：提出索赔→审核索赔→索赔协商→仲裁或诉讼\n3. 合同主要条款：当事人、标的、价款、履行期限、违约责任、争议解决等\n\n---\n\n## 数据来源\n\n| 来源 | URL | 说明 |\n|------|-----|------|\n| 信管网 | https://www.cnitpm.com/pm1/100266.html | 2021上半年论文真题 |"}, {"year": 2026, "batch": "上半年·第一/二批", "title": "论信息系统项目质量管理（面向数据要素）", "content": "# 2026年上半年信息系统项目管理师 — 第一批次论文\n\n> **性质**：考生回忆版，不是官方试卷。  \n> **来源**：[希赛网高项论文汇总](https://www.educity.cn/rk/5513628.html)，并与环球网校、信管网考后汇总交叉核对。  \n> **答案说明**：论文没有唯一标准答案；来源中“参考答案/写作思路”只作为覆盖采分点的框架，不能称为官方答案。\n\n---\n\n2026上半年信息系统项目管理师第一批次《论文》考试真题及答案将在考后整理，以便考生考后对答案估分。2026上半年信息系统项目管理师第一批次《论文》考试真题及答案届时将在本文更新，\n真题PDF版本可在本文文首或文末的资料下载栏目下载\n。\n2026年5月23日软考高项第一批次《论文》真题及答案解析如下：\n【考生回忆版】论信息系统项目质量管理\n2023年底，国家数据局联合16个部门印发了《“数据要素x”三年行动计划（2024-2026）》。行动计划出台以来，各行业都在深入实施“数据要素X”行动，充分利用行业数据资源，发挥数据要素作用，积累了各行业数据开发利用与治理的丰富经验:\n请以“论信息系统项目质量管理”为题进行论述。\n1.面向数据资源开发利用,概要叙述你参与管理过的信息系统项目（项目的背景、项目规模、发起单位、目的、项目内容、组织结构、项目周期、交付的成果等），并说明你在其中承担的工作（项目背景要求本人真实经历，不得抄袭及杜撰）。\n2.请结合你所叙述的信息系统项目，围绕以下要点论述你对信息系统项目质量管理的认识:\n（1）如何评价数据质量，写出评价数据质量的常见几个维度。\n（2）请根据你所描述的项目，按照项目管理中质量管理的子过程及输入与输出，结合数据的独特性和项目所在行业，简述你是如何管理你所在项目的质量的。\n（3）请根据你所描述的项目，结合相关国家标准，写出项目的3个评价数据准确性的指标及其计算方法。\n扫描下图，真题估分\n点击下图，进入考情分析公开课\n试题解析：\n（1）数据质量的评价维度\n在数据要素类项目中，数据质量是决定系统价值的核心。结合项目实践与国家标准，数据质量通常从以下几个维度进行评价：\n规范性：符合数据标准、模型、元数据、业务规则\n完整性：数据元素/记录按规则被赋值的程度\n准确性：数据表示真实实体真实值的程度\n一致性：数据与其他上下文数据无矛盾\n时效性：数据在时间变化中的正确程度\n可访问性：数据能被访问的程度\n（2）项目质量管理三大过程实施（结合数据项目特点）\n本项目严格按照规划质量管理、管理质量、控制质量三个过程开展质量管理。\n1.规划质量管理\n输入主要包括项目章程、项目管理计划、项目文件、事业环境因素、组织过程资产。\n结合数据类项目特点，我们明确数据标准、制定数据质量规则，确定质量测量指标，完成成本效益分析与质量成本分析。\n输出：质量管理计划、质量测量指标、项目管理计划（更新）、项目文件（更新）。\n2.管理质量\n输入包括项目管理计划、项目文件（质量测量指标、质量控制测量结果）、组织过程资产。\n项目开展质量审计、过程分析、根本原因分析，对ETL流程、数据清洗规则、数据标准化流程进行持续优化，确保过程稳定、缺陷可预防。\n输出：质量报告、测试与评估文件、变更请求、项目管理计划（更新）、项目文件（更新）。\n3.控制质量（质量控制与验收）\n输入包括项目管理计划、项目文件、可交付成果、工作绩效数据、批准的变更请求、事业环境因素、组织过程资产。\n通过检查、测试、统计抽样、数据比对等方式，对数据准确性、完整性、一致性进行监控，及时发现并修复脏数据、错误数据。\n输出：核实的可交付成果、质量控制测量结果、工作绩效信息、变更请求、项目管理计划（更新）、项目文件（更新）。\n（3）数据准确性评价指标及计算方法（依据国家标准）\n结合GB/T36344《数据质量评价指标》，本项目设定了3个评价数据准确性的指标：\n（1）数据内容正确性\n描述：数据内容是否为预期真实数据\n计算：X=A/B×100%\nA=满足正确性的元素个数；B=被评价数据集总元素数\n（2）数据格式合规性\n描述：数据类型、值域、长度、精度符合要求\n计算：X=A/B×100%\nA=满足格式要求的元素个数；B=总元素数\n（3）数据重复率\n描述：特定字段、记录、文件或数据集意外重复的度量\n计算：X=A/B×100%\nA=重复的数据集中元素的个数；;B＝被评价的数据集中元素的个数\n（4）数据唯一性\n描述：特定字段/记录无重复、唯一计算：X=A/B×100%\nA=满足唯一性的元素个数；B=总元素数\n（5）脏数据出现率\n描述：正确字段、记录、文件或数据集之外无效数据的度量。\n计算：X=A/B×100%\nA=有脏数据出现的数据集中元素的个数；B=被评价的数据集中元素的个数"}, {"year": 2026, "batch": "上半年·第一/二批", "title": "论AI时代的安全管理与风险管理", "content": "# 2026年上半年信息系统项目管理师 — 第二批次论文\n\n> **性质**：考生回忆版，不是官方试卷。  \n> **来源**：[希赛网高项论文汇总](https://www.educity.cn/rk/5513652.html)，并与环球网校、信管网考后汇总交叉核对。  \n> **答案说明**：论文没有唯一标准答案；来源中“参考答案/写作思路”只作为覆盖采分点的框架，不能称为官方答案。\n\n---\n\n2026上半年信息系统项目管理师第二批次《论文》考试真题及答案已在考后整理，以便考生考后对答案估分。2026上半年信息系统项目管理师第二批次《论文》考试真题如下：\n真题PDF版本可在本文文首或文末的资料下载栏目下载\n。\n2026年5月24日软考高项第二批次《论文》真题如下：\n请结合你所叙述的应用AI技术的信息系统项目，围绕以下要点论述你对AI时代的安全管理与风险管理的认识\n（1）结合我国近期AI安全相关的政策法规角度，给出AI安全管理与风险管理需要重点关注的内容；\n（2）请根据你所描述的项目，按照项目管理中风险管理的子过程，结合AI技术应用的风险管理独特性，简述你是如何管理你所在项目的风险的；\n（3）请根据你所描述的项目，给出你识别出的AI技术带来的3条典型风险，写出合理的风险应对措施。"}];
+
+/* ================= 常量 ================= */
+const KEY = 'ruankao_gaoxiang_v1';
+const EXAM_SECONDS = 150 * 60; // 150 分钟
+
+/* ================= 状态 ================= */
+let state = {
+  subj: 'zh',
+  // 综合知识
+  mode: null,        // 'exam' | 'practice'
+  paper: null,       // 选中的卷 id
+  set: [],           // 当前题目索引数组
+  cur: 0,
+  answers: {},       // {setIndex: optionIndex}
+  marks: {},         // {setIndex: true}
+  revealed: {},      // 练习模式已揭示
+  submitted: false,
+  timer: null,
+  remain: EXAM_SECONDS,
+};
+let done = {};       // 已做过的题 {globalIdx: true}
+let wrong = {};      // 错题 {globalIdx: 次数}
+
+function ls(){ try{return localStorage;}catch(e){return null;} }
+
+function save(){
+  const L = ls(); if(!L) return;
+  L.setItem(KEY, JSON.stringify(state));
+  L.setItem(KEY+'_done', JSON.stringify(done));
+  L.setItem(KEY+'_wrong', JSON.stringify(wrong));
+}
+function load(){
+  const L = ls(); if(!L) return;
+  try{
+    const s = JSON.parse(L.getItem(KEY)); if(s) state = Object.assign(state, s);
+    const d = JSON.parse(L.getItem(KEY+'_done')); if(d) done = d;
+    const w = JSON.parse(L.getItem(KEY+'_wrong')); if(w) wrong = w;
+  }catch(e){}
+}
+
+/* ================= 工具 ================= */
+function shuffle(arr, seed){
+  const a = arr.slice();
+  let s = seed >>> 0;
+  const rnd = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s>>>15), 1|s); t = (t + Math.imul(t ^ (t>>>7), 61|t)) ^ t; return ((t ^ (t>>>14))>>>0)/4294967296; };
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function tagOf(q){
+  // 根据题干关键词判断知识领域（启发式，用于诊断分组）
+  const s = q.stem;
+  const map = [
+    [/基础设施|新基建|新型基础|信息化体系|数字经济|数字政府|数字中国|两化融合|大数据|云计算|人工智能|AI|区块链|物联网|车联网|元宇宙|量子|芯片|算力|5G|操作系统|数据库|网络|加密|密码|信息安全|网络安全|存储|虚拟化|数据治理|数据要素|数据价值|智慧城市|信息技术|互联网|软件工程|软件开发|CMMI|CSMM|敏捷|DevOps|编码|测试|原型|面向对象|面向服务/, '信息化/IT基础'],
+    [/整合|项目章程|变更控制|整体变更|指导与管理|监控项目工作|收尾|项目知识|问题日志|组织过程资产|事业环境因素/, '整合管理'],
+    [/范围|需求|WBS|确认范围|收集需求|定义范围|可交付成果|范围基准|需求跟踪/, '范围管理'],
+    [/进度|关键路径|活动排序|工期|里程碑|甘特|横道|紧前|浮动|赶工|快速跟进|三点估算|网络图/, '进度管理'],
+    [/成本|预算|挣值|EAC|ETC|PV|EV|AC|CPI|SPI|复利|单利|投资回收|费用现值|成本基准|成本估算/, '成本管理'],
+    [/PDCA|六西格玛|缺陷|质量审计|验收标准|质量成本|质量控制|管理质量|规划质量/, '质量管理'],
+    [/沟通|干系人|相关方|凸显模型|权力利益|权力影响|参与度|会议|报告|周报|沟通渠道/, '沟通/干系人管理'],
+    [/风险|风险登记册|不确定性|蒙特卡洛|决策树|敏感性|德尔菲|EMV|应急储备|风险应对/, '风险管理'],
+    [/采购|合同|供应商|招标|投标|外包|索赔|卖方|买方|工料|总价|成本补偿/, '采购管理'],
+    [/资源|团队|人力资源|激励|冲突|绩效|薪酬|人员|资源分解|资源日历|团队建设|项目经理权力/, '资源管理'],
+    [/著作权|专利|招标投标法|数据安全法|网络安全法|个人信息|标准|GB\/T|ISO|法律|法规/, '法规标准'],
+    [/is the|are the|process of|which of|the project|stakeholder/, '英文题'],
+  ];
+  for(const [re, tag] of map){ if(re.test(s)) return tag; }
+  return '综合';
+}
+
+/* ================= 综合知识：试卷 ================= */
+function papers(){
+  // 按 year + batch 分组
+  const groups = {};
+  QUESTIONS.forEach((q,i)=>{ q._idx = i; const k = q.year+'|'+q.batch; (groups[k]=groups[k]||[]).push(q); });
+  const list = [];
+  for(const k in groups){
+    const [year, batch] = k.split('|');
+    list.push({ id:k, year, batch, count: groups[k].length, qs: groups[k] });
+  }
+  list.sort((a,b)=> b.year-a.year);
+  // 加一个"全部随机"卷
+  list.push({ id:'all', year:'综合', batch:'随机组卷', count: 75, qs: null });
+  return list;
+}
+
+function buildSet(paper){
+  if(paper === 'all'){
+    // 随机抽 75 题
+    return shuffle(QUESTIONS.map((q,i)=>i), Date.now()%100000).slice(0,75);
+  }
+  const p = papers().find(x=>x.id===paper);
+  if(!p) return [];
+  return p.qs.map(q=>q._idx);
+}
+
+function renderPapers(){
+  const el = document.getElementById('paperList');
+  el.innerHTML = '';
+  papers().forEach(p=>{
+    const div = document.createElement('div');
+    div.className = 'paper' + (state.paper===p.id?' on':'');
+    const doneCnt = (p.qs||[]).filter(q=>done[q._idx]).length;
+    const statCls = doneCnt===0?'none':(doneCnt>=p.count?'ok':'part');
+    div.innerHTML = `<b>${p.year} ${p.batch}</b><span>${p.count} 道题</span>`+
+      (p.id!=='all'?`<span class="pstat ${statCls}">已做 ${doneCnt}/${p.count}</span>`:`<em>从全部真题随机抽取</em>`);
+    div.onclick = ()=>{ state.paper = p.id; renderPapers(); };
+    el.appendChild(div);
+  });
+}
+
+function renderDrill(){
+  const el = document.getElementById('drillRow');
+  el.innerHTML = '';
+  const wrongQ = Object.keys(wrong).map(Number).filter(i=>wrong[i]>0);
+  const btns = [
+    {label:'错题重练', disabled: wrongQ.length===0, action:()=>{ beginExam('practice', false, 'all', shuffle(wrongQ, 1).slice(0,75)); }},
+    {label:'随机 20 题', action:()=>{ beginExam('practice', false, 'all', shuffle(QUESTIONS.map((q,i)=>i), Date.now()%9999).slice(0,20)); }},
+  ];
+  btns.forEach(b=>{
+    const btn = document.createElement('button');
+    btn.className = 'btn'; btn.textContent = b.label; btn.disabled = !!b.disabled;
+    btn.onclick = b.action; el.appendChild(btn);
+  });
+}
+
+function renderStats(){
+  const el = document.getElementById('zhStats');
+  const doneArr = Object.keys(done);
+  const wrongArr = Object.keys(wrong).filter(i=>wrong[i]>0);
+  if(doneArr.length===0){ el.innerHTML = '<div class="st-empty">还没有练习记录，开始刷题后这里会展示学习诊断。</div>'; return; }
+  // 统计各领域
+  const byTag = {};
+  let correct = 0, total = 0;
+  // 简化：用 done 里答对/答错（需要记录上次结果，这里仅展示错题分布）
+  const wrongTags = {};
+  wrongArr.forEach(i=>{
+    const t = tagOf(QUESTIONS[i]);
+    wrongTags[t] = (wrongTags[t]||0)+wrong[i];
+  });
+  const sorted = Object.entries(wrongTags).sort((a,b)=>b[1]-a[1]);
+  const max = sorted[0]?.[1] || 1;
+  let html = `<div class="st-head">错题知识点分布 <span>（按错误次数）</span></div>`;
+  html += `<div class="st-grid"><div class="st-cell"><div class="st-lb">已练习</div><div class="st-v">${doneArr.length}<i>题</i></div></div>`+
+    `<div class="st-cell"><div class="st-lb">错题数</div><div class="st-v">${wrongArr.length}<i>题</i></div></div>`+
+    `<div class="st-cell"><div class="st-lb">错题总次数</div><div class="st-v">${wrongArr.reduce((s,i)=>s+wrong[i],0)}<i>次</i></div></div></div>`;
+  html += `<div class="diag">${sorted.map(([t,n])=>`<div class="diag-row"><span class="dname">${t}</span><div class="bar"><i style="width:${Math.round(n/max*100)}%"></i></div><span class="dnum">${n} 次</span></div>`).join('')}</div>`;
+  el.innerHTML = html;
+  // 顶部统计
+  document.getElementById('statTotal').textContent = QUESTIONS.length;
+  document.getElementById('statDone').textContent = doneArr.length;
+  document.getElementById('statWrong').textContent = wrongArr.length;
+}
+
+/* ================= 综合知识：答题 ================= */
+function beginExam(mode, resume, paper, customSet){
+  state.mode = mode;
+  if(!resume || !customSet){
+    if(paper && !customSet){
+      state.set = buildSet(paper);
+    }
+  }
+  if(customSet){ state.set = customSet; }
+  if(!resume){
+    state.answers = {}; state.marks = {}; state.revealed = {};
+    state.submitted = false; state.cur = 0; state.remain = EXAM_SECONDS;
+  }
+  showSubject('zh');
+  document.getElementById('zhHome').classList.remove('active');
+  document.getElementById('zhQuiz').classList.add('active');
+  document.getElementById('zhResult').classList.remove('active');
+  document.getElementById('btnReveal').style.display = mode==='practice' ? 'inline-block' : 'none';
+  if(mode==='exam') startTimer(); else { stopTimer(); document.getElementById('clock').style.display='none'; }
+  renderQuiz();
+  save();
+}
+
+function renderQuiz(){
+  const i = state.cur;
+  const q = QUESTIONS[state.set[i]];
+  if(!q) return;
+  document.getElementById('qNum').textContent = `第 ${i+1} / ${state.set.length} 题`;
+  document.getElementById('qYear').textContent = `${q.year} ${q.batch}`;
+  document.getElementById('qTag').textContent = tagOf(q);
+  document.getElementById('qStem').textContent = q.stem;
+  const isLocked = isRevealed(i);
+  const optsEl = document.getElementById('qOpts');
+  optsEl.innerHTML = '';
+  const labels = ['A','B','C','D','E','F'];
+  q.options.forEach((o, j)=>{
+    const li = document.createElement('li');
+    li.className = 'opt';
+    const sel = state.answers[i] === j;
+    if(sel) li.classList.add('sel');
+    if(isLocked){
+      li.classList.add('locked');
+      if(j===q.answer) li.classList.add('correct');
+      else if(sel && j!==q.answer) li.classList.add('wrong');
+    }
+    li.innerHTML = `<span class="mark">${labels[j]}</span><span>${o}</span>`;
+    li.onclick = ()=>{
+      if(isLocked) return;
+      state.answers[i] = j; renderQuiz(); renderGrid(); save();
+    };
+    optsEl.appendChild(li);
+  });
+  // 解析
+  const fb = document.getElementById('qFb');
+  if(isRevealed(i) && q.answer>=0){
+    const correct = state.answers[i]===q.answer;
+    fb.style.display = 'block';
+    fb.className = 'fb ' + (correct?'ok':'bad');
+    fb.innerHTML = `<div class="fb-h">${correct?'✓ 回答正确':'✗ 回答错误 · 正确答案：'+labels[q.answer]}</div><div>${q.exp||''}</div>`;
+  } else {
+    fb.style.display = 'none';
+  }
+  document.getElementById('btnMark').textContent = state.marks[i] ? '取消标记' : '标记';
+  renderGrid();
+}
+
+function isRevealed(i){
+  return state.submitted || (state.mode==='practice' && state.revealed[i]);
+}
+
+function renderGrid(){
+  const el = document.getElementById('qGrid');
+  el.innerHTML = '';
+  state.set.forEach((gi, i)=>{
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    if(i===state.cur) cell.classList.add('cur');
+    if(state.answers[i]!==undefined) cell.classList.add('ans');
+    if(state.marks[i]) cell.classList.add('mark');
+    if(isRevealed(i)){
+      const q = QUESTIONS[gi];
+      if(state.answers[i]===q.answer) cell.classList.add('correct');
+      else cell.classList.add('wrong');
+    }
+    cell.textContent = i+1;
+    cell.onclick = ()=>{ state.cur = i; renderQuiz(); };
+    el.appendChild(cell);
+  });
+}
+
+function doSubmit(){
+  const answered = Object.keys(state.answers).length;
+  if(state.mode==='exam'){
+    if(answered < state.set.length){
+      if(!confirm(`还有 ${state.set.length-answered} 题未作答，确定交卷吗？`)) return;
+    }
+    state.submitted = true;
+    stopTimer();
+    renderResult();
+  } else {
+    // 练习模式：只看已答
+    Object.keys(state.answers).forEach(k=> state.revealed[k] = true);
+    renderResult(true);
+  }
+  save();
+}
+
+function renderResult(practice){
+  document.getElementById('zhQuiz').classList.remove('active');
+  const el = document.getElementById('zhResult');
+  el.classList.add('active');
+  const qs = state.set.map(gi=>QUESTIONS[gi]);
+  const doneIdx = state.set.filter((gi,i)=> state.answers[i]!==undefined);
+  let correct = 0;
+  doneIdx.forEach((gi,i)=>{
+    const setI = state.set.indexOf(gi);
+    if(QUESTIONS[gi].answer===state.answers[setI]) correct++;
+  });
+  // 更新 done / wrong
+  doneIdx.forEach(gi=>{
+    const setI = state.set.indexOf(gi);
+    done[gi] = true;
+    if(QUESTIONS[gi].answer!==state.answers[setI]){ wrong[gi]=(wrong[gi]||0)+1; }
+  });
+  const total = doneIdx.length;
+  const acc = total? Math.round(correct/total*100) : 0;
+  const pass = acc>=60;
+  let html = `<div class="result-head"><div class="score ${pass?'pass':'fail'}">${acc}%</div>`+
+    `<p class="sub">答对 ${correct} / ${total} 题${practice?'（已作答部分）':''} · 及格线 60%（45/75 分）</p>`+
+    `<div class="mode-row" style="justify-content:center">`+
+    (practice?`<button class="btn primary" id="btnContinue">继续作答</button>`:'')+
+    `<button class="btn" id="btnBackHome">返回首页</button></div></div>`;
+  html += `<h2>${practice?'已完成题目解析':'全部题目解析'}</h2>`;
+  const list = practice ? doneIdx : state.set.map(gi=>gi);
+  list.forEach((gi)=>{
+    const setI = state.set.indexOf(gi);
+    const q = QUESTIONS[gi];
+    const ua = state.answers[setI];
+    const ok = ua===q.answer;
+    const labels = ['A','B','C','D','E','F'];
+    html += `<details class="dwrap"><summary><span class="dn ${ok?'ok':'no'}">${setI+1}</span>`+
+      `<span style="flex:1">${q.stem.slice(0,50)}${q.stem.length>50?'…':''}</span></summary>`+
+      `<div class="dbody"><div class="stem" style="font-size:14px">${q.stem}</div><ul class="opts">`+
+      q.options.map((o,j)=>`<li class="opt ${j===q.answer?'correct':(ua===j?'wrong':'')}"><span class="mark">${labels[j]}</span><span>${o}</span></li>`).join('')+
+      `</ul><div class="fb ${ok?'ok':'bad'}"><div class="fb-h">${ok?'✓ 正确':'✗ 错误 · 正确答案 '+labels[q.answer]+'（你的答案：'+(ua!==undefined?labels[ua]:'未作答')+'）'}</div><div>${q.exp||''}</div></div></div></details>`;
+  });
+  el.innerHTML = html;
+  document.getElementById('btnBackHome').onclick = goHome;
+  if(practice){
+    document.getElementById('btnContinue').onclick = ()=>{
+      el.classList.remove('active');
+      document.getElementById('zhQuiz').classList.add('active');
+      renderQuiz();
+    };
+  }
+  renderStats();
+  renderPapers();
+}
+
+function goHome(){
+  stopTimer();
+  document.getElementById('clock').style.display='none';
+  showSubject('zh');
+  document.getElementById('zhQuiz').classList.remove('active');
+  document.getElementById('zhResult').classList.remove('active');
+  document.getElementById('zhHome').classList.add('active');
+  renderPapers(); renderDrill(); renderStats();
+}
+
+/* 计时器 */
+function startTimer(){
+  stopTimer();
+  document.getElementById('clock').style.display='inline-block';
+  const tick = ()=>{};
+  state.timer = setInterval(()=>{
+    state.remain--;
+    const m = Math.floor(state.remain/60), s = state.remain%60;
+    const el = document.getElementById('clock');
+    el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if(state.remain<600) el.classList.add('low');
+    if(state.remain<=0){ stopTimer(); state.submitted=true; renderResult(); }
+    save();
+  }, 1000);
+}
+function stopTimer(){ if(state.timer){ clearInterval(state.timer); state.timer=null; } }
+
+/* ================= 科目切换 ================= */
+function showSubject(subj){
+  state.subj = subj;
+  document.querySelectorAll('.subject').forEach(el=>el.classList.remove('active'));
+  document.getElementById('subj-'+subj).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t.dataset.subj===subj));
+  document.getElementById('btnHome').style.display = subj==='zh' ? 'none':'inline-block';
+}
+
+/* ================= 案例分析 ================= */
+function renderCases(filter){
+  const el = document.getElementById('caseList');
+  const filterEl = document.getElementById('caseFilter');
+  // 年份筛选
+  const years = [...new Set(CASES.map(c=>c.year))].sort((a,b)=>b-a);
+  if(!filterEl.dataset.init){
+    filterEl.dataset.init = '1';
+    filterEl.innerHTML = `<span class="chip on" data-y="all">全部</span>` + years.map(y=>`<span class="chip" data-y="${y}">${y}年</span>`).join('');
+    filterEl.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+      filterEl.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+      c.classList.add('on'); renderCases(c.dataset.y);
+    });
+  }
+  const list = filter==='all' || !filter ? CASES : CASES.filter(c=>c.year===Number(filter));
+  el.innerHTML = list.map(c=>{
+    // 高亮【问题】和"参考答案"
+    let body = c.content;
+    body = body.replace(/(【[^】]*问题\d+[^】]*】)/g, '<strong style="color:#14532d">$1</strong>');
+    body = body.replace(/(参考答案|参考答案要点)/g, '<strong style="color:#b45309">$1</strong>');
+    // markdown 标题转义
+    body = body.replace(/^#{1,4}\s*(.+)$/gm, '<strong>$1</strong>');
+    body = body.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    return `<div class="article"><h3>${c.title}</h3><div class="meta">${c.year} 年 ${c.batch} · 案例分析</div><div class="body">${body}</div></div>`;
+  }).join('');
+}
+
+/* ================= 论文 ================= */
+function renderEssays(filter){
+  const el = document.getElementById('essayList');
+  const filterEl = document.getElementById('essayFilter');
+  const years = [...new Set(ESSAYS.map(c=>c.year))].sort((a,b)=>b-a);
+  if(!filterEl.dataset.init){
+    filterEl.dataset.init = '1';
+    filterEl.innerHTML = `<span class="chip on" data-y="all">全部</span>` + years.map(y=>`<span class="chip" data-y="${y}">${y}年</span>`).join('');
+    filterEl.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+      filterEl.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+      c.classList.add('on'); renderEssays(c.dataset.y);
+    });
+  }
+  const list = filter==='all' || !filter ? ESSAYS : ESSAYS.filter(c=>c.year===Number(filter));
+  el.innerHTML = list.map(c=>{
+    let body = c.content;
+    body = body.replace(/^#{1,4}\s*(.+)$/gm, '<strong>$1</strong>');
+    body = body.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    return `<div class="article"><h3>${c.title}</h3><div class="meta">${c.year} 年 ${c.batch} · 论文</div><div class="body">${body}</div></div>`;
+  }).join('');
+}
+
+/* ================= 初始化 ================= */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick = ()=>{ showSubject(t.dataset.subj); };
+});
+document.getElementById('btnHome').onclick = goHome;
+document.getElementById('btnPrev').onclick = ()=>{ if(state.cur>0){state.cur--;renderQuiz();} };
+document.getElementById('btnNext').onclick = ()=>{ if(state.cur<state.set.length-1){state.cur++;renderQuiz();} };
+document.getElementById('btnMark').onclick = ()=>{ state.marks[state.cur]=!state.marks[state.cur]; renderQuiz(); };
+document.getElementById('btnSubmit').onclick = doSubmit;
+document.getElementById('btnReveal').onclick = ()=>{
+  if(state.answers[state.cur]!==undefined){ state.revealed[state.cur]=true; renderQuiz(); }
+};
+
+load();
+renderPapers();
+renderDrill();
+renderStats();
+renderCases('all');
+renderEssays('all');
+document.getElementById('btnHome').style.display = 'none';
+</script>
+</body>
+</html>
